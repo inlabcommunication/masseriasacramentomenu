@@ -57,6 +57,24 @@ async function copy(text) {
   catch (e) { prompt('Copia il link:', text); }
 }
 
+/* ── controllo versione: una dashboard rimasta aperta non deve salvare con il codice vecchio ── */
+const CODE_FILES = ['/assets/js/db.js', '/assets/js/feste.js', '/assets/js/admin.js'];
+let codeSig = null, outdated = false;
+async function readCodeSig() {
+  const texts = await Promise.all(CODE_FILES.map(f => fetch(f, { cache: 'no-store' }).then(r => r.ok ? r.text() : '')));
+  return sha256(texts.join('\n'));
+}
+readCodeSig().then(s => { codeSig = s; }).catch(() => {});
+async function checkVersion() {
+  if (outdated) return true;
+  try {
+    const now = await readCodeSig();
+    if (codeSig && now !== codeSig) { outdated = true; $('update').classList.remove('hidden'); }
+  } catch (e) { /* offline: si riprova al prossimo controllo */ }
+  return outdated;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
 /* ── occhio: mostra/nascondi password ── */
 document.querySelectorAll('[data-eye]').forEach(btn => btn.addEventListener('click', () => {
   const input = btn.parentElement.querySelector('input');
@@ -89,7 +107,7 @@ function enter() {
   bindTabs(); bindForm(); bindList(); bindSettings();
   renderEvPick(); resetForm();
   refresh();
-  setInterval(() => { if (!document.hidden && !$('pane-lista').classList.contains('hidden')) refresh(); }, 60000);
+  setInterval(() => { if (document.hidden) return; checkVersion(); if (!$('pane-lista').classList.contains('hidden')) refresh(); }, 60000);
 }
 $('logout').addEventListener('click', () => { sessionStorage.removeItem(AUTH_KEY); location.reload(); });
 
@@ -195,6 +213,7 @@ function updatePreview() {
 
 async function submitForm(e) {
   e.preventDefault();
+  if (await checkVersion()) return msg($('form-err'), 'È uscita una nuova versione della dashboard: premi "Ricarica" in alto e poi crea il link.', 'err');
   const f = readForm(); const err = $('form-err');
   const nome = $('f-nome').value.trim(), tel = $('f-tel').value.trim();
   if (!f.ev) return msg(err, 'Scegli la festa.', 'err');
@@ -267,6 +286,7 @@ function bindList() {
 }
 
 async function refresh(manual) {
+  checkVersion();
   try {
     const all = await listDocs(COLL);
     bookings = all.filter(b => b.eventId).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));

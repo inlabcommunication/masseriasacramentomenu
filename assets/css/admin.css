@@ -184,3 +184,7 @@
 .eye[aria-pressed="true"] .eye__open { display: none; }
 .eye[aria-pressed="true"] .eye__shut { display: inline; }
 .pwfield input::-ms-reveal { display: none; }
+
+/* avviso nuova versione */
+.update { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; text-align: center;
+  background: #FCF3DD; border-bottom: 1px solid rgba(168,130,58,.5); color: #5E400C; padding: .8rem 1rem; font-size: .95rem; font-weight: 600; }
