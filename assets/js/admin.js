@@ -188,7 +188,7 @@ function updatePreview() {
   $('q-kid-lbl').textContent = childLabel();
   $('q-kid-p').textContent = `${eur(ev.priceChild)} · acconto ${eur(ev.depositChild)}`;
   if (!depTouched) $('f-dep').value = fromCents(f.calcDeposit);
-  $('dep-calc').textContent = `Calcolato: ${eur(f.calcDeposit)} (${eur(ev.depositAdult)} × adulto, ${eur(ev.depositChild)} × ${childLabel().toLowerCase()})`;
+  $('dep-calc').textContent = `Calcolato: ${eur(f.calcDeposit)} (${Number(ev.depositAdult) === Number(ev.depositChild) ? `${eur(ev.depositAdult)} a persona` : `${eur(ev.depositAdult)} × adulto, ${eur(ev.depositChild)} × ${childLabel().toLowerCase()}`})`;
   $('dep-reset').classList.toggle('hidden', !depTouched || f.deposit === f.calcDeposit);
 
   const name = $('f-nome').value.trim().split(/\s+/)[0];
