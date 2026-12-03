@@ -64,7 +64,7 @@ const DEFAULT_EVENTS = [
   { id: '2026-12-31', key: 'silvestro',  title: 'Cenone di San Silvestro', label: '31 DICEMBRE', sub: 'Giovedì · cena dalle 20:30',
     priceAdult: 10000, priceChild: 4000, depositAdult: 3000, depositChild: 1500, capacity: 200, menu: MENU_SAN_SILVESTRO },
   { id: '2027-01-01', key: 'capodanno',  title: 'Pranzo di Capodanno',     label: '1 GENNAIO',   sub: 'Venerdì · pranzo dalle 13:00',
-    priceAdult: 7000, priceChild: 3000, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_CAPODANNO },
+    priceAdult: 7000, priceChild: 3500, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_CAPODANNO },
 ];
 
 // SHA-256 di "sacramento2026" (password predefinita: cambiala dalla dashboard)
