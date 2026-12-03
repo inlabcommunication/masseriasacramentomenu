@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard · Festa della Birra — Masseria Sacramento</title>
+<title>Dashboard · Feste in Masseria — Masseria Sacramento</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/assets/css/global.css">
 <link rel="stylesheet" href="/assets/css/dashboard.css">
@@ -13,15 +13,8 @@
 <!-- TOPBAR -->
 <header class="dash-top">
   <a href="/" class="lockup">
-    <span class="emblem" aria-hidden="true">
-      <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
-        <rect x="6" y="7" width="52" height="51" rx="3" stroke="currentColor" stroke-width="2.4"/>
-        <path d="M20 51 V32 a12 12 0 0 1 24 0 V51" stroke="currentColor" stroke-width="2.4"/>
-        <line x1="14" y1="51" x2="50" y2="51" stroke="currentColor" stroke-width="2.4"/>
-        <line x1="32" y1="11" x2="32" y2="18" stroke="currentColor" stroke-width="2.4"/>
-      </svg>
-    </span>
-    <span class="lockup__txt"><span class="lockup__name">Festa della Birra</span><span class="lockup__sub">Area staff</span></span>
+    <span class="emblem" aria-hidden="true" style="font-size:1.6rem">🎄</span>
+    <span class="lockup__txt"><span class="lockup__name">Le Feste in Masseria</span><span class="lockup__sub">Area staff</span></span>
   </a>
   <button class="btn btn--ghost btn--sm" id="btn-logout">Esci</button>
 </header>
@@ -44,38 +37,29 @@
   <!-- ═══ PANEL: PRENOTAZIONI ═══ -->
   <section class="panel active" id="panel-prenotazioni">
 
-    <!-- CAPIENZA -->
-    <div class="cap">
-      <div class="cap__top">
-        <div>
-          <span class="cap__num"><span id="cap-used">0</span> <small id="cap-max">/ 800</small></span>
-          <div class="cap__label">Persone prenotate</div>
-        </div>
-        <div style="text-align:right">
-          <div class="cap__label" id="cap-pct">0% occupato</div>
-          <div class="cap__label gold" id="cap-left">800 posti liberi</div>
-        </div>
-      </div>
-      <div class="cap__bar"><div class="cap__fill" id="cap-fill" style="width:0%"></div></div>
-    </div>
+    <!-- CAPIENZA PER FESTA -->
+    <div class="caps" id="caps"></div>
 
     <!-- STATS -->
     <div class="stats">
       <div class="stat"><div class="stat__v" id="s-book">0</div><div class="stat__l">Prenotazioni</div></div>
-      <div class="stat stat--gold"><div class="stat__v" id="s-paid">0</div><div class="stat__l">Pagate</div></div>
-      <div class="stat"><div class="stat__v" id="s-due">0</div><div class="stat__l">Da saldare</div></div>
-      <div class="stat"><div class="stat__v" id="s-pending">0</div><div class="stat__l">In attesa</div></div>
-      <div class="stat stat--gold"><div class="stat__v" id="s-income">€0</div><div class="stat__l">Incasso pagato</div></div>
+      <div class="stat stat--gold"><div class="stat__v" id="s-paid">0</div><div class="stat__l">Acconto versato</div></div>
+      <div class="stat"><div class="stat__v" id="s-due">0</div><div class="stat__l">Acconto da versare</div></div>
+      <div class="stat"><div class="stat__v" id="s-pending">0</div><div class="stat__l">In attesa pagamento</div></div>
+      <div class="stat"><div class="stat__v" id="s-done">0</div><div class="stat__l">Saldate</div></div>
+      <div class="stat stat--gold"><div class="stat__v" id="s-income">€0</div><div class="stat__l">Acconti incassati</div></div>
+      <div class="stat"><div class="stat__v" id="s-balance">€0</div><div class="stat__l">Da incassare in masseria</div></div>
     </div>
 
     <!-- FILTRI -->
     <div class="filters">
-      <div class="field"><label>Serata</label><select id="f-day"></select></div>
+      <div class="field"><label>Festa</label><select id="f-day"></select></div>
       <div class="field"><label>Pagamento</label>
         <select id="f-payment">
           <option value="">Tutti</option>
-          <option value="paid">Pagato</option>
-          <option value="da_saldare">Da saldare</option>
+          <option value="paid">Acconto versato</option>
+          <option value="da_saldare">Acconto da versare</option>
+          <option value="saldato">Saldato</option>
           <option value="pending">In attesa</option>
         </select>
       </div>
@@ -102,8 +86,8 @@
       <div class="table-scroll">
         <table>
           <thead><tr>
-            <th>#</th><th>Nome</th><th>Telefono</th><th>Serata</th><th>Persone</th>
-            <th>Importo</th><th>Pagamento</th><th>Origine</th><th>Creata</th><th>Azioni</th>
+            <th>#</th><th>Nome</th><th>Telefono</th><th>Festa</th><th>Persone</th>
+            <th>Totale / acconto</th><th>Stato</th><th>Origine</th><th>Creata</th><th>Azioni</th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
@@ -115,9 +99,9 @@
   <section class="panel" id="panel-clienti">
 
     <p class="note" style="margin-bottom:1.2rem">
-      Qui trovi tutte le prenotazioni delle <b>edizioni passate</b> (date non più attive in Impostazioni).
+      Qui trovi le prenotazioni degli <b>eventi passati</b> (per esempio la Festa della Birra) e delle date non più attive in Impostazioni: è la tua lista clienti.
       Sola consultazione: per modificare o eliminare una prenotazione riattiva prima la sua data in
-      <b>Impostazioni → Date dell'evento</b>, correggila da "Prenotazioni" e poi disattivala di nuovo.
+      <b>Impostazioni → Feste e menù</b>, correggila da "Prenotazioni" e poi disattivala di nuovo.
     </p>
 
     <!-- FILTRI -->
@@ -139,7 +123,7 @@
         <table>
           <thead><tr>
             <th>#</th><th>Nome</th><th>Telefono</th><th>Data</th><th>Persone</th>
-            <th>Importo</th><th>Pagamento</th><th>Origine</th><th>Creata</th>
+            <th>Importo</th><th>Stato</th><th>Origine</th><th>Creata</th>
           </tr></thead>
           <tbody id="tbody2"></tbody>
         </table>
@@ -152,7 +136,7 @@
     <div class="col-2">
       <div class="card">
           <h3>Prenotazione da chiamata</h3>
-          <p class="note" style="margin-top:-0.4rem;margin-bottom:1.2rem">Registra qui le prenotazioni ricevute al telefono. Verranno conteggiate nella capienza come quelle online.</p>
+          <p class="note" style="margin-top:-0.4rem;margin-bottom:1.2rem">Registra qui le prenotazioni ricevute al telefono o in masseria. Contano nella capienza come quelle online.</p>
           <div class="grid-2">
             <div class="field"><label>Nome</label><input type="text" id="m-nome" placeholder="Nome"></div>
             <div class="field"><label>Cognome</label><input type="text" id="m-cognome" placeholder="Cognome"></div>
@@ -161,41 +145,45 @@
             <div class="field"><label>Telefono</label><input type="tel" id="m-tel" placeholder="Telefono"></div>
             <div class="field"><label>Email (facoltativa)</label><input type="email" id="m-email" placeholder="email"></div>
           </div>
-          <div class="field"><label>Serata</label><select id="m-day"></select></div>
+          <div class="field"><label>Festa</label><select id="m-day"></select></div>
 
           <div class="grid-2">
-            <div class="field"><label>Adulti (15€)</label>
-              <div class="mstep"><button type="button" >–</button><input type="number" id="m-adults" value="1" min="1"><button type="button" >+</button></div>
+            <div class="field"><label>Adulti</label>
+              <div class="mstep"><button type="button">–</button><input type="number" id="m-adults" value="2" min="1"><button type="button">+</button></div>
             </div>
-            <div class="field"><label>Bambini 6–18 (10€)</label>
-              <div class="mstep"><button type="button" >–</button><input type="number" id="m-kids" value="0" min="0"><button type="button" >+</button></div>
+            <div class="field"><label>Bambini</label>
+              <div class="mstep"><button type="button">–</button><input type="number" id="m-kids" value="0" min="0"><button type="button">+</button></div>
             </div>
           </div>
           <div class="grid-2">
-            <div class="field"><label>Under 6 (gratis)</label>
-              <div class="mstep"><button type="button" >–</button><input type="number" id="m-free" value="0" min="0"><button type="button" >+</button></div>
+            <div class="field"><label>Piccolissimi (gratis)</label>
+              <div class="mstep"><button type="button">–</button><input type="number" id="m-free" value="0" min="0"><button type="button">+</button></div>
             </div>
-            <div class="field"><label>Pagamento</label>
+            <div class="field"><label>Stato</label>
               <select id="m-payment">
-                <option value="paid">Pagato (contanti/POS)</option>
-                <option value="da_saldare">Da saldare in struttura</option>
+                <option value="paid">Acconto versato (contanti/POS/bonifico)</option>
+                <option value="da_saldare">Acconto da versare</option>
+                <option value="saldato">Saldato tutto</option>
               </select>
             </div>
           </div>
-          <div class="field"><label>Note</label><input type="text" id="m-note" placeholder="Es. tavolo amici, allergie…"></div>
+          <div class="field"><label>Note</label><input type="text" id="m-note" placeholder="Es. allergie, seggiolone, tavolo con…"></div>
 
           <div class="form-err" id="m-err"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.4rem">
-            <div><span class="cap__label">Totale</span> <span class="calc-tot" id="m-total">€15</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:0.4rem">
+            <div>
+              <div><span class="cap__label">Totale</span> <span class="calc-tot" id="m-total">€0</span></div>
+              <div><span class="cap__label">Acconto</span> <span class="gold" id="m-deposit">€0</span></div>
+            </div>
             <button class="btn btn--gold" id="btn-add-manual">Aggiungi prenotazione</button>
           </div>
       </div>
       <div class="card">
         <h3>Come funziona</h3>
-        <p class="note">• La capienza massima è impostata in <b>Impostazioni</b> (default 800 persone) e considera adulti, bambini e under 6.</p>
-        <p class="note">• Le prenotazioni <b>online pagate</b> e quelle <b>manuali</b> occupano un posto. Le prenotazioni online non completate (in attesa) non contano.</p>
+        <p class="note">• Ogni festa ha la sua <b>capienza</b>, i suoi prezzi e il suo acconto: li imposti in <b>Impostazioni → Feste e menù</b>.</p>
+        <p class="note">• Occupano un posto le prenotazioni con <b>acconto versato</b>, <b>acconto da versare</b> e <b>saldate</b>. Quelle online <b>in attesa</b> (pagamento non completato) non contano.</p>
+        <p class="note">• Il giorno della festa, quando il cliente paga il resto, premi <b>€ Saldato</b> sulla sua riga.</p>
         <p class="note">• Se superi la capienza con un inserimento manuale ti verrà chiesta conferma.</p>
-        <p class="note">• Usa <b>Da saldare</b> quando il cliente pagherà la sera all'ingresso.</p>
       </div>
     </div>
   </section>
@@ -205,37 +193,34 @@
     <div class="col-2">
 
       <div class="card" style="grid-column:1/-1">
-        <h3>Date dell'evento <span class="save-ind" id="si-days">✓ Salvato</span></h3>
-        <p class="note" style="margin-bottom:1rem">Le date qui sotto appaiono nel form di prenotazione della landing page. Aggiungi o rimuovi serate.</p>
-        <div id="days-list" style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem"></div>
-        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end">
-          <div class="field" style="flex:1;min-width:140px"><label>Data (AAAA-MM-GG)</label><input type="date" id="new-day-id"></div>
-          <div class="field" style="flex:2;min-width:160px"><label>Etichetta (es. 17 GIUGNO)</label><input type="text" id="new-day-label" placeholder="17 GIUGNO"></div>
-          <div class="field" style="flex:2;min-width:160px"><label>Sottotitolo</label><input type="text" id="new-day-sub" placeholder="Martedì · dalle 20:30"></div>
-          <button class="btn btn--ghost btn--sm" id="btn-add-day" style="margin-bottom:.1rem">+ Aggiungi</button>
+        <h3>Feste e menù <span class="save-ind" id="si-events">✓ Salvato</span></h3>
+        <p class="note" style="margin-bottom:1rem">Ogni festa compare sul sito con il suo menù, i prezzi e l'acconto. Importi in euro.
+          Nel menù scrivi <b># Titolo</b> per una portata (es. <code># Primi</code>), poi un piatto per riga; le righe che iniziano con <b>&gt;</b> sono note (es. bevande incluse).</p>
+        <div id="events-list" class="ev-list"></div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem">
+          <button class="btn btn--ghost btn--sm" id="btn-add-event">+ Aggiungi festa</button>
+          <button class="btn btn--gold btn--sm" id="btn-save-events">Salva feste e menù</button>
         </div>
-        <button class="btn btn--gold btn--sm" id="btn-save-days" style="margin-top:.8rem">Salva date</button>
       </div>
 
       <div class="card">
-        <h3>Evento e capienza <span class="save-ind" id="si-event">✓ Salvato</span></h3>
-        <div class="field"><label>Capienza massima (persone)</label><input type="number" id="cfg-capacity" min="1" placeholder="800"></div>
+        <h3>Informazioni generali <span class="save-ind" id="si-general">✓ Salvato</span></h3>
         <div class="grid-2">
-          <div class="field"><label>Prezzo adulto (€)</label><input type="number" id="cfg-adult" step="0.5" placeholder="15"></div>
-          <div class="field"><label>Prezzo bambino (€)</label><input type="number" id="cfg-child" step="0.5" placeholder="10"></div>
+          <div class="field"><label>Età bambini</label><input type="text" id="cfg-child-age" placeholder="dai 4 ai 12 anni"></div>
+          <div class="field"><label>Età gratis</label><input type="text" id="cfg-free-age" placeholder="sotto i 4 anni"></div>
         </div>
         <div class="field"><label>Telefono di contatto</label><input type="text" id="cfg-phone" placeholder="328 143 3143"></div>
-        <button class="btn btn--gold btn--sm" id="btn-save-event">Salva</button>
+        <div class="field"><label>Condizioni dell'acconto (testo sul sito)</label><textarea id="cfg-terms" rows="3"></textarea></div>
+        <button class="btn btn--gold btn--sm" id="btn-save-general">Salva</button>
       </div>
 
       <div class="card">
-        <h3>Pagamenti Stripe <span class="save-ind" id="si-stripe">✓ Salvato</span></h3>
-        <div class="field"><label>Publishable key</label><input type="text" id="cfg-pk" placeholder="pk_live_…"></div>
-        <div class="field"><label>Price ID adulto</label><input type="text" id="cfg-pa" placeholder="price_…"></div>
-        <div class="field"><label>Price ID bambino</label><input type="text" id="cfg-pc" placeholder="price_…"></div>
-        <div class="field"><label>Payment Link (alternativa)</label><input type="text" id="cfg-link" placeholder="https://buy.stripe.com/…"></div>
-        <button class="btn btn--gold btn--sm" id="btn-save-stripe">Salva</button>
-        <p class="note">Crea su Stripe due prezzi (Adulto 15€, Bambino 10€), abilita il <b>Checkout client-only</b> e incolla qui Publishable key + i due Price ID. Vedi README.</p>
+        <h3>Pagamenti online <span class="save-ind" id="si-stripe">✓ Salvato</span></h3>
+        <label class="checkrow" style="color:var(--cream)"><input type="checkbox" id="cfg-online"><span>Attiva il pagamento dell'acconto con Stripe</span></label>
+        <p class="note">Attivalo solo dopo aver inserito la chiave segreta Stripe su Vercel (variabile <b>STRIPE_SECRET_KEY</b>, vedi README). L'importo dell'acconto lo calcola il server da questa pagina.</p>
+        <div class="field" style="margin-top:1rem"><label>Payment Link (alternativa, importo fisso)</label><input type="text" id="cfg-link" placeholder="https://buy.stripe.com/…"></div>
+        <p class="note">Senza nessuno dei due, il sito registra la prenotazione come <b>acconto da versare</b>.</p>
+        <button class="btn btn--gold btn--sm" id="btn-save-stripe" style="margin-top:.8rem">Salva</button>
       </div>
 
       <div class="card">
@@ -246,8 +231,9 @@
 
       <div class="card">
         <h3>Accesso dashboard <span class="save-ind" id="si-auth">✓ Salvato</span></h3>
-        <div class="field"><label>Password staff</label><input type="text" id="cfg-pw" placeholder="sacramento2026"></div>
-        <button class="btn btn--gold btn--sm" id="btn-save-auth">Salva</button>
+        <div class="field"><label>Nuova password staff</label><input type="password" id="cfg-pw" placeholder="Almeno 8 caratteri" autocomplete="new-password"></div>
+        <button class="btn btn--gold btn--sm" id="btn-save-auth">Cambia password</button>
+        <p class="note">La password predefinita è quella del README: cambiala prima di pubblicare.</p>
       </div>
 
     </div>
@@ -268,21 +254,23 @@
       <div class="field"><label>Telefono</label><input type="tel" id="e-tel"></div>
       <div class="field"><label>Email</label><input type="email" id="e-email"></div>
     </div>
-    <div class="field"><label>Serata</label><select id="e-day"></select></div>
+    <div class="field"><label>Festa</label><select id="e-day"></select></div>
     <div class="grid-2">
       <div class="field"><label>Adulti</label><input type="number" id="e-adults" min="0"></div>
-      <div class="field"><label>Bambini 6–18</label><input type="number" id="e-kids" min="0"></div>
+      <div class="field"><label>Bambini</label><input type="number" id="e-kids" min="0"></div>
     </div>
     <div class="grid-2">
-      <div class="field"><label>Under 6</label><input type="number" id="e-free" min="0"></div>
+      <div class="field"><label>Piccolissimi</label><input type="number" id="e-free" min="0"></div>
       <div class="field"><label>Pagamento</label>
         <select id="e-payment">
-          <option value="paid">Pagato</option>
-          <option value="da_saldare">Da saldare</option>
+          <option value="paid">Acconto versato</option>
+          <option value="da_saldare">Acconto da versare</option>
+          <option value="saldato">Saldato</option>
           <option value="pending">In attesa</option>
         </select>
       </div>
     </div>
+    <div class="field"><label>Acconto versato (€)</label><input type="number" id="e-deposit-paid" min="0" step="0.5"></div>
     <div class="field"><label>Note</label><input type="text" id="e-note"></div>
     <div class="modal-actions">
       <button class="btn btn--gold btn--sm" id="btn-save-edit">Salva modifiche</button>
@@ -292,8 +280,8 @@
 </div>
 
 <!-- ?v= serve a evitare che il browser usi una versione vecchia dalla cache.
-     Se in futuro modifichi dashboard.js, aumenta il numero (v=3, v=4...). -->
-<script type="module" src="/assets/js/dashboard.js?v=2"></script>
+     Se in futuro modifichi dashboard.js, aumenta il numero (v=4, v=5...). -->
+<script type="module" src="/assets/js/dashboard.js?v=3"></script>
 
 </body>
 </html>

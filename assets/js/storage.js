@@ -1,16 +1,14 @@
 /* ═══════════════════════════════════════════════
    storage.js — Dati: Firebase Firestore + fallback localStorage
-   Masseria Sacramento · Festa della Birra
+   Masseria Sacramento · Natale e Capodanno
    ───────────────────────────────────────────────
-   ⚠️  PER FUNZIONARE SU PIÙ DISPOSITIVI (clienti + staff)
-       inserisci la TUA configurazione Firebase qui sotto.
-       Senza Firebase il sito funziona comunque, ma i dati restano
-       solo nel browser in uso (utile per prova/demo).
-   Crea un progetto gratis su https://console.firebase.google.com
-   → Firestore Database → copia la config nel blocco qui sotto.
+   Senza Firebase il sito funziona lo stesso, ma i dati restano
+   solo nel browser in uso (utile per prova/demo).
 ═══════════════════════════════════════════════ */
 
-// ── INCOLLA QUI LA TUA CONFIG FIREBASE ───────────
+// ── CONFIG FIREBASE ──────────────────────────────
+// Stesso progetto della Festa della Birra: le prenotazioni dell'estate
+// restano nello storico "Clienti" della dashboard.
 const firebaseConfig = {
   apiKey:            "AIzaSyCMnr5Ptx1a41R2sGH73lI3EtrUN41lmU8",
   authDomain:        "festa-della-birra-sacramento.firebaseapp.com",
@@ -21,34 +19,93 @@ const firebaseConfig = {
 };
 // ──────────────────────────────────────────────────
 
+// Documento di configurazione dedicato alle feste (non tocca quello della birra).
+// Deve coincidere con CONFIG_DOC in api/_config.js.
+export const CONFIG_DOC = 'natale2026';
+
 const CONFIGURED = !firebaseConfig.projectId.startsWith("INSERISCI");
+const LS = { bookings: 'ms_bookings', cfg: 'ms_cfg_natale' };
 
-const LS = { bookings: 'ms_bookings', cfg: 'ms_cfg' };
+/* ── MENÙ DI ESEMPIO ──
+   Formato: "# Titolo portata", poi un piatto per riga.
+   Le righe che iniziano con ">" sono note (es. bevande incluse).
+   Si modificano da Dashboard → Impostazioni → Feste e menù. */
+const MENU_NATALE = `# Antipasti della masseria
+Selezione di salumi e formaggi del territorio
+Burrata pugliese con pomodorini secchi
+Pettole calde
+Polpettine al sugo della nonna
+# Primi
+Orecchiette al ragù di braciole
+Lasagna della tradizione
+# Secondo
+Agnello al forno con patate e lampascioni
+# Dolci
+Cartellate al vincotto
+Panettone artigianale con crema al mascarpone
+> Acqua, vino della casa, caffè e spumante inclusi`;
 
-const DEFAULT_CFG = {
-  capacity:      800,
-  priceAdult:    1500,   // centesimi (15,00 €)
-  priceChild:    1000,   // centesimi (10,00 €)
-  eventDays: [
-    { id: '2026-06-17', label: '17 GIUGNO', sub: 'Mercoledì · dalle 20:30' },
-    { id: '2026-06-18', label: '18 GIUGNO', sub: 'Giovedì · dalle 20:30' },
-  ],
-  stripePk:          '',
-  stripePriceAdult:  '',
-  stripePriceChild:  '',
-  paymentLink:       '',
-  pixelId:           '',
-  adminPw:           'sacramento2026',
-  contactPhone:      '328 143 3143',
-  address:           'C.da Sacramento S.S. 7 — Palagianello (TA)',
+const MENU_SANTO_STEFANO = `# Antipasti
+Tagliere di salumi e caciocavallo
+Frittelle di verdure di stagione
+Mozzarella fresca e capocollo di Martina Franca
+# Primi
+Cavatelli con funghi cardoncelli e salsiccia
+Risotto alla zucca e provola affumicata
+# Secondo
+Grigliata mista di carne alla brace
+Patate al forno e verdure grigliate
+# Dolce
+Tiramisù della casa
+> Acqua, vino della casa e caffè inclusi`;
+
+const MENU_CAPODANNO = `# Aperitivo di benvenuto
+Bollicine e stuzzichini caldi
+# Antipasti
+Insalata di mare tiepida
+Crudo e mozzarella di bufala
+Sformatino di verdure con fonduta
+# Primi
+Paccheri allo scoglio
+Risotto al radicchio e salsiccia
+# Secondo
+Filetto di maiale in crosta con patate al rosmarino
+# Dolce
+Semifreddo al torroncino
+# A mezzanotte
+Cotechino e lenticchie
+Panettone, pandoro e spumante per il brindisi
+> Musica dal vivo e DJ set fino a tardi
+> Acqua, vino e bollicine inclusi`;
+
+/* Prezzi e acconti in CENTESIMI. Valori di esempio: si cambiano in dashboard. */
+const DEFAULT_EVENTS = [
+  { id: '2026-12-25', key: 'natale',     title: 'Pranzo di Natale',       label: '25 DICEMBRE', sub: 'Venerdì · pranzo dalle 13:00',
+    priceAdult: 6000, priceChild: 3000, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_NATALE },
+  { id: '2026-12-26', key: 'stefano',    title: 'Pranzo di Santo Stefano', label: '26 DICEMBRE', sub: 'Sabato · pranzo dalle 13:00',
+    priceAdult: 5000, priceChild: 2500, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_SANTO_STEFANO },
+  { id: '2026-12-31', key: 'capodanno',  title: 'Cenone di Capodanno',    label: '31 DICEMBRE', sub: 'Giovedì · cena dalle 20:30',
+    priceAdult: 9000, priceChild: 4000, depositAdult: 3000, depositChild: 1500, capacity: 200, menu: MENU_CAPODANNO },
+];
+
+// SHA-256 di "sacramento2026" (password predefinita: cambiala dalla dashboard)
+const DEFAULT_PW_HASH = 'cc3389cf4e531b8b9e94caa58a6a0076750552a5fb11923fb7c001245bc373c1';
+
+export const DEFAULT_CFG = {
+  events:        DEFAULT_EVENTS,
+  childAge:      'dai 4 ai 12 anni',
+  freeAge:       'sotto i 4 anni',
+  onlinePayment: false,     // true quando STRIPE_SECRET_KEY è impostata su Vercel
+  paymentLink:   '',
+  pixelId:       '',
+  adminPwHash:   DEFAULT_PW_HASH,
+  contactPhone:  '328 143 3143',
+  address:       'C.da Sacramento S.S. 7 — Palagianello (TA)',
+  depositTerms:  "L'acconto conferma il tuo posto e viene scalato dal totale: il resto si salda in masseria il giorno della festa. Per modifiche o disdette chiama la masseria.",
 };
 
-// Riferimenti Firestore (popolati solo se Firebase è disponibile)
 let fb = null; // null = non inizializzato, false = non disponibile, oggetto = pronto
 
-/* Evita i caricamenti infiniti: se la rete non risponde entro N secondi
-   la promessa viene rifiutata e il codice passa al fallback locale,
-   invece di restare appeso per sempre. */
 function withTimeout(promise, ms, label) {
   return Promise.race([
     promise,
@@ -62,30 +119,38 @@ async function ensureFirebase() {
     const appMod = await withTimeout(import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"), 15000, 'firebase-app');
     const fs = await withTimeout(import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"), 15000, 'firebase-firestore');
     const app = appMod.initializeApp(firebaseConfig);
-    // experimentalAutoDetectLongPolling: se la rete blocca il WebChannel
-    // (capita su reti mobili, VPN, firewall e a volte su Safari iOS),
-    // Firestore se ne accorge e ripiega da solo sul long polling.
     let _db;
-    try {
-      _db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-    } catch (e) {
-      // se Firestore era già inizializzato altrove, riuso quello esistente
-      _db = fs.getFirestore(app);
-    }
+    try { _db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); }
+    catch (e) { _db = fs.getFirestore(app); }
     fb = { db: _db, fns: fs };
     MS.backend = 'cloud';
   } catch (e) {
-    fb = false; // import fallito → resta in locale
+    fb = false;
     MS.backend = 'local';
   }
   return fb;
 }
 
-const lsGet = () => JSON.parse(localStorage.getItem(LS.bookings) || '[]');
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS.bookings) || '[]'); } catch (e) { return []; } };
 const lsSet = (a) => localStorage.setItem(LS.bookings, JSON.stringify(a));
+
+/* Hash della password (così non è salvata in chiaro nella configurazione) */
+export async function hashPw(pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* Totale e acconto di una prenotazione, in centesimi */
+export function calcBooking(ev, adults, kids) {
+  if (!ev) return { total: 0, deposit: 0, balance: 0 };
+  const total = adults * (Number(ev.priceAdult) || 0) + kids * (Number(ev.priceChild) || 0);
+  const deposit = adults * (Number(ev.depositAdult) || 0) + kids * (Number(ev.depositChild) || 0);
+  return { total, deposit, balance: Math.max(0, total - deposit) };
+}
 
 export const MS = {
   backend: 'local',
+  cfgFound: false,          // true se la configurazione esiste già nel cloud
   _cfg: { ...DEFAULT_CFG },
 
   /* ── CONFIG ── */
@@ -94,12 +159,15 @@ export const MS = {
     try {
       if (!f) throw new Error('local');
       const { doc, getDoc } = f.fns;
-      const snap = await withTimeout(getDoc(doc(f.db, 'config', 'main')), 12000, 'loadCfg');
+      const snap = await withTimeout(getDoc(doc(f.db, 'config', CONFIG_DOC)), 12000, 'loadCfg');
+      MS.cfgFound = snap.exists();
       MS._cfg = { ...DEFAULT_CFG, ...(snap.exists() ? snap.data() : {}) };
       MS.backend = 'cloud';
     } catch (e) {
       MS.backend = 'local';
-      MS._cfg = { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(LS.cfg) || '{}') };
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(LS.cfg) || '{}'); } catch (_) {}
+      MS._cfg = { ...DEFAULT_CFG, ...saved };
     }
     return MS._cfg;
   },
@@ -110,11 +178,14 @@ export const MS = {
     try {
       if (!f) throw new Error('local');
       const { doc, setDoc } = f.fns;
-      await setDoc(doc(f.db, 'config', 'main'), MS._cfg, { merge: true });
+      await setDoc(doc(f.db, 'config', CONFIG_DOC), MS._cfg, { merge: true });
+      MS.cfgFound = true;
     } catch (e) {
       localStorage.setItem(LS.cfg, JSON.stringify(MS._cfg));
     }
   },
+  events() { return MS._cfg.events || []; },
+  event(id) { return MS.events().find(e => e.id === id) || null; },
 
   /* ── PRENOTAZIONI ── */
   async getBookings() {
@@ -163,15 +234,19 @@ export const MS = {
     }
   },
 
-  /* ── CAPACITÀ ── */
-  // Contano le persone che occupano un posto: pagate, da saldare o manuali.
-  // Le 'pending' (checkout non completato) NON contano.
-  countPeople(bks) {
+  /* ── CAPIENZA (per singola festa) ──
+     Occupano un posto: acconto versato, acconto da versare, saldato.
+     Le 'pending' (pagamento online non completato) NON contano. */
+  occupies(b) { return b.payment === 'paid' || b.payment === 'da_saldare' || b.payment === 'saldato'; },
+  countPeople(bks, eventId) {
     return bks
-      .filter(b => b.payment === 'paid' || b.payment === 'da_saldare')
+      .filter(b => MS.occupies(b) && (!eventId || b.day === eventId))
       .reduce((sum, b) => sum + (Number(b.people) || 0), 0);
   },
-  capacity() { return Number(MS._cfg.capacity) || 800; },
+  capacity(eventId) {
+    const ev = MS.event(eventId);
+    return Number(ev && ev.capacity) || 200;
+  },
 
   /* ── REAL-TIME (dashboard) ── */
   onBookingsChange(callback) {

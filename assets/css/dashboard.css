@@ -1,18 +1,18 @@
 /* ═══════════════════════════════════════════════
    dashboard.css — Area staff
-   Masseria Sacramento · Festa della Birra
+   Masseria Sacramento · Natale e Capodanno
 ═══════════════════════════════════════════════ */
 
 /* ── LOGIN ── */
 .login-wrap { min-height: 100svh; display: grid; place-content: center; padding: 2rem;
-  background: radial-gradient(120% 80% at 50% 0%, rgba(233,169,29,0.12), transparent 55%), var(--espresso); }
+  background: radial-gradient(120% 80% at 50% 0%, rgba(217,174,78,0.12), transparent 55%), var(--espresso); }
 .login-card { width: min(380px, 92vw); background: var(--malt); border: 1px solid var(--line-strong); border-radius: 22px; padding: 2.4rem; text-align: center; box-shadow: var(--shadow); }
 .login-card .lockup { justify-content: center; margin-bottom: 1.6rem; }
 .login-card h1 { font-family: 'Oswald'; text-transform: uppercase; font-size: 1.3rem; color: var(--foam); letter-spacing: 0.06em; }
 .login-card p { color: var(--muted); font-size: 0.86rem; margin: 0.4rem 0 1.6rem; }
 
 /* ── TOPBAR ── */
-.dash-top { position: sticky; top: 0; z-index: 50; background: rgba(20,12,7,0.95); backdrop-filter: blur(10px);
+.dash-top { position: sticky; top: 0; z-index: 50; background: rgba(8,24,17,0.95); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.4rem; }
 .dash-top .lockup__name { font-size: 1.05rem; }
 .dash-main { max-width: 1280px; margin: 0 auto; padding: 1.6rem 1.4rem 4rem; }
@@ -32,7 +32,7 @@
 .cap { background: linear-gradient(165deg, var(--malt-2), var(--malt)); border: 1px solid var(--line-strong);
   border-radius: 20px; padding: 1.6rem 1.8rem; margin-bottom: 1.4rem; }
 .cap__top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
-.cap__num { font-family: 'Anton'; font-size: 2.6rem; color: var(--gold); line-height: 1; }
+.cap__num { font-family: 'Playfair Display', serif; font-size: 2.6rem; color: var(--gold); line-height: 1; }
 .cap__num small { font-size: 1rem; color: var(--muted); font-family: 'Oswald'; }
 .cap__label { font-family: 'Oswald'; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.74rem; color: var(--muted); }
 .cap__bar { height: 16px; border-radius: 999px; background: rgba(244,231,210,0.08); margin-top: 1rem; overflow: hidden; border: 1px solid var(--line); }
@@ -40,12 +40,12 @@
 .cap__fill.full { background: linear-gradient(90deg, #D9694C, #e88a72); }
 
 /* ── STATS ── */
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; margin-bottom: 1.6rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.9rem; margin-bottom: 1.6rem; }
 .stat { background: var(--malt); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.2rem; }
-.stat__v { font-family: 'Anton'; font-size: 1.9rem; color: var(--foam); line-height: 1; }
+.stat__v { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--foam); line-height: 1; }
 .stat__l { font-family: 'Oswald'; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 0.4rem; }
 .stat--gold .stat__v { color: var(--gold); }
-@media (max-width: 900px){ .stats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px){ .stats { grid-template-columns: repeat(2, 1fr); } }
 
 /* ── FILTRI ── */
 .filters { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; }
@@ -60,13 +60,13 @@ table { width: 100%; border-collapse: collapse; min-width: 880px; }
 th { font-family: 'Oswald'; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
   text-align: left; padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--line); font-weight: 600; white-space: nowrap; }
 td { padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--line); font-size: 0.86rem; color: var(--cream); vertical-align: middle; }
-tbody tr:hover { background: rgba(233,169,29,0.04); }
+tbody tr:hover { background: rgba(217,174,78,0.04); }
 td strong { color: var(--foam); }
 
 .badge { display: inline-block; font-family: 'Oswald'; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
   padding: 0.25rem 0.6rem; border-radius: 999px; font-weight: 600; }
 .badge--paid   { background: rgba(91,168,107,0.18); color: #8fd29f; }
-.badge--due    { background: rgba(233,169,29,0.18); color: var(--gold-bright); }
+.badge--due    { background: rgba(217,174,78,0.18); color: var(--gold-bright); }
 .badge--pending{ background: rgba(244,231,210,0.1); color: var(--muted); }
 .badge--manual { background: rgba(122,75,39,0.4); color: #e0b48a; }
 .badge--online { background: rgba(244,231,210,0.08); color: var(--muted); }
@@ -85,7 +85,7 @@ td strong { color: var(--foam); }
 .save-ind { font-family: 'Oswald'; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); opacity: 0; transition: opacity .3s; }
 .save-ind.show { opacity: 1; }
 .note { font-size: 0.78rem; color: var(--muted); line-height: 1.6; margin-top: 0.8rem; }
-.calc-tot { font-family: 'Anton'; color: var(--gold); font-size: 1.6rem; }
+.calc-tot { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.6rem; }
 
 /* mini stepper per add manuale */
 .mstep { display: flex; align-items: center; gap: 0.4rem; }
@@ -99,3 +99,25 @@ td strong { color: var(--foam); }
 .modal { width: min(460px, 94vw); background: var(--malt); border: 1px solid var(--line-strong); border-radius: 20px; padding: 1.8rem; box-shadow: var(--shadow); max-height: 90svh; overflow-y: auto; }
 .modal h3 { font-family: 'Oswald'; text-transform: uppercase; color: var(--foam); margin-bottom: 1.2rem; letter-spacing: 0.04em; }
 .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.2rem; }
+
+/* ── CAPIENZA PER FESTA ── */
+.caps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.4rem; }
+.caps .cap { margin-bottom: 0; padding: 1.3rem 1.4rem; }
+.cap__title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--foam); margin-bottom: .5rem; }
+.cap__title small { display: block; font-family: 'Oswald'; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cap.sel { border-color: var(--gold); }
+
+.badge--done { background: rgba(217,174,78,0.22); color: var(--gold-bright); }
+.badge--due  { background: rgba(179,36,45,0.25); color: #F6C3C0; }
+
+/* ── EDITOR FESTE ── */
+.ev-list { display: flex; flex-direction: column; gap: 1rem; }
+.ev-edit { background: var(--malt-2); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem; }
+.ev-edit__head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .8rem; }
+.ev-edit__head b { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--foam); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1rem; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 1rem; }
+@media (max-width: 900px){ .grid-5 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: 1fr; } }
+.field textarea { resize: vertical; min-height: 90px; line-height: 1.5; font-size: .9rem; }
+.ev-edit textarea { min-height: 220px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .84rem; }
+code { background: rgba(245,236,221,0.1); padding: .05rem .35rem; border-radius: 4px; }

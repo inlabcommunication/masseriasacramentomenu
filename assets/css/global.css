@@ -1,27 +1,29 @@
 /* ═══════════════════════════════════════════════
    global.css — Token, reset, componenti condivisi
-   Masseria Sacramento · Festa della Birra
+   Masseria Sacramento · Natale e Capodanno
 ═══════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Great+Vibes&family=Oswald:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
 
 :root {
-  /* Palette birra / masseria */
-  --espresso:    #1C120B;   /* fondo notte */
-  --malt:        #261810;   /* pannello scuro */
-  --malt-2:      #32200F;   /* pannello scuro alt */
-  --gold:        #E9A91D;   /* oro birra (accento) */
-  --gold-bright: #F6C141;   /* oro highlight */
-  --gold-deep:   #C8861A;   /* oro scuro hover */
-  --cream:       #F4E7D2;   /* testo crema */
-  --foam:        #FBF3E4;   /* schiuma / quasi bianco */
-  --terra:       #7A4B27;   /* terracotta footer */
-  --terra-dark:  #5A3318;
-  --line:        rgba(244,231,210,0.14);
-  --line-strong: rgba(244,231,210,0.28);
-  --muted:       rgba(244,231,210,0.55);
+  /* Palette natalizia: verde abete, rosso, oro (nomi variabili invariati) */
+  --espresso:    #0B1F17;   /* fondo notte (verde abete scurissimo) */
+  --malt:        #12291F;   /* pannello scuro */
+  --malt-2:      #183528;   /* pannello scuro alt */
+  --gold:        #D9AE4E;   /* oro (accento) */
+  --gold-bright: #F0CC72;   /* oro highlight */
+  --gold-deep:   #B08530;   /* oro scuro hover */
+  --cream:       #F5ECDD;   /* testo crema */
+  --foam:        #FFF9EF;   /* quasi bianco / neve */
+  --terra:       #8E1B22;   /* rosso natale */
+  --terra-dark:  #5E1016;   /* rosso scuro footer */
+  --xmas-red:    #B3242D;
+  --xmas-red-2:  #D23B43;
+  --line:        rgba(245,236,221,0.14);
+  --line-strong: rgba(245,236,221,0.28);
+  --muted:       rgba(245,236,221,0.6);
   --green:       #5BA86B;
-  --red:         #D9694C;
+  --red:         #E0705F;
 
   --maxw: 1180px;
   --shadow: 0 24px 60px rgba(0,0,0,0.45);
@@ -47,7 +49,7 @@ input, select, textarea { font-family: inherit; }
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 1.6rem; }
 
 /* ── Tipografia di base ── */
-.display { font-family: 'Anton', sans-serif; font-weight: 400; letter-spacing: 0.01em; line-height: 0.92; text-transform: uppercase; }
+.display { font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 0.01em; line-height: 0.92; text-transform: uppercase; }
 .cond    { font-family: 'Oswald', sans-serif; }
 .serif   { font-family: 'Cormorant Garamond', serif; }
 
@@ -66,8 +68,8 @@ input, select, textarea { font-family: inherit; }
   transition: transform .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s;
   white-space: nowrap;
 }
-.btn--gold   { background: var(--gold); color: var(--espresso); box-shadow: 0 10px 30px rgba(233,169,29,0.28); }
-.btn--gold:hover { background: var(--gold-bright); transform: translateY(-2px); box-shadow: 0 14px 38px rgba(233,169,29,0.4); }
+.btn--gold   { background: var(--gold); color: var(--espresso); box-shadow: 0 10px 30px rgba(217,174,78,0.28); }
+.btn--gold:hover { background: var(--gold-bright); transform: translateY(-2px); box-shadow: 0 14px 38px rgba(217,174,78,0.4); }
 .btn--ghost  { background: transparent; border: 1.5px solid var(--line-strong); color: var(--cream); }
 .btn--ghost:hover { border-color: var(--gold); color: var(--gold); }
 .btn--danger { background: transparent; border: 1.5px solid #c0392b; color: #e74c3c; }
@@ -115,7 +117,7 @@ input, select, textarea { font-family: inherit; }
   transition: border-color .18s, background .18s;
 }
 .field input::placeholder, .field textarea::placeholder { color: rgba(244,231,210,0.32); }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); background: rgba(233,169,29,0.06); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); background: rgba(217,174,78,0.06); }
 .field select option { background: var(--malt); color: var(--cream); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
 @media (max-width: 560px){ .grid-2 { grid-template-columns: 1fr; } }
@@ -128,7 +130,7 @@ input, select, textarea { font-family: inherit; }
 .checkrow a { color: var(--gold); text-decoration: underline; }
 
 /* ── Spinner ── */
-.spinner { width: 18px; height: 18px; border: 2px solid rgba(28,18,11,0.3); border-top-color: var(--espresso); border-radius: 50%; animation: spin .7s linear infinite; }
+.spinner { width: 18px; height: 18px; border: 2px solid rgba(11,31,23,0.3); border-top-color: var(--espresso); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ── Toast ── */
@@ -142,4 +144,17 @@ input, select, textarea { font-family: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+.script { font-family: 'Great Vibes', cursive; font-weight: 400; }
+.btn--red { background: var(--xmas-red); color: var(--foam); box-shadow: 0 10px 30px rgba(179,36,45,0.3); }
+.btn--red:hover { background: var(--xmas-red-2); transform: translateY(-2px); }
+
+/* ── Neve ── */
+.snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.flake { position: absolute; top: -12px; border-radius: 50%; background: rgba(255,255,255,0.85); opacity: 0; animation: snowfall linear infinite; filter: blur(.3px); }
+@keyframes snowfall {
+  0%   { transform: translate3d(0,-10px,0); opacity: 0; }
+  10%  { opacity: .9; }
+  100% { transform: translate3d(var(--drift, 30px), 105svh, 0); opacity: 0; }
 }

@@ -1,43 +1,94 @@
 /* ═══════════════════════════════════════════════
-   landing.js — Flusso di prenotazione Festa della Birra
+   landing.js — Prenotazione con acconto · Natale e Capodanno
    Masseria Sacramento
 ═══════════════════════════════════════════════ */
-import { MS } from './storage.js';
+import { MS, calcBooking } from './storage.js';
 import { initPixel, trackEvent } from './pixel.js';
 
-/* ── STATO ── */
-const state = { day: null, adults: 1, kids: 0, kidsFree: 0 };
+const state = { event: null, adults: 2, kids: 0, kidsFree: 0 };
 let cfg = {};
-let remaining = null;     // posti residui (people)
+let remaining = {};   // posti residui per festa: { eventId: n }
 
-const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
 const $ = id => document.getElementById(id);
+const eur = c => '€ ' + ((Number(c) || 0) / 100).toFixed(2).replace('.', ',').replace(',00', '');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = { natale: '🎄', stefano: '🍷', capodanno: '🥂' };
+const icon = ev => ICONS[ev.key] || '✨';
+const dayNum = ev => (String(ev.label || '').match(/\d+/) || [''])[0];
+const telHref = p => 'tel:+39' + String(p || '').replace(/\D/g, '');
 
 /* ── INIT ── */
+snow();
+lights();
+
 document.addEventListener('DOMContentLoaded', async () => {
   cfg = await MS.loadCfg();
   initPixel(cfg.pixelId);
-  trackEvent('PageView');
 
+  const evs = MS.events();
+  state.event = evs[0] ? evs[0].id : null;
+
+  renderStatic();
+  renderHero();
+  renderEvents();
+  renderMenuTabs();
   renderDays();
-  renderTiers();
-  renderHeroDate();
   bindSteppers();
   bindNav();
-  await refreshAvailability();
   recalc();
 
-  // CTA hero / nav → scroll al modulo
-  document.querySelectorAll('[data-goto-prenota]').forEach(b =>
-    b.addEventListener('click', () => {
+  await refreshAvailability();
+  renderEvents();
+  renderDays();
+  recalc();
+
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-goto-prenota]');
+    if (go) {
+      if (go.dataset.event) selectEvent(go.dataset.event);
       trackEvent('ClickPrenota');
       $('prenota').scrollIntoView({ behavior: 'smooth' });
-    }));
+    }
+    const mb = e.target.closest('[data-menu]');
+    if (mb) { showMenu(mb.dataset.menu); if (mb.dataset.scroll) $('menu').scrollIntoView({ behavior: 'smooth' }); }
+  });
 
   $('pay-btn').addEventListener('click', handlePay);
 });
 
-/* ── NAV scroll state ── */
+/* ── EFFETTI ── */
+function snow() {
+  const box = $('snow'); if (!box) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const n = window.innerWidth < 600 ? 28 : 55;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    const s = 2 + Math.random() * 5;
+    f.style.width = f.style.height = s + 'px';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    f.style.animationDuration = (8 + Math.random() * 10) + 's';
+    f.style.animationDelay = (-Math.random() * 18) + 's';
+    f.style.opacity = 0.4 + Math.random() * 0.6;
+    box.appendChild(f);
+  }
+}
+
+function lights() {
+  const box = $('lights'); if (!box) return;
+  const cols = ['#F0CC72', '#D23B43', '#7FD1A0', '#FFF9EF', '#6FB6FF'];
+  const W = 1200, n = 26;
+  let bulbs = '', path = `M0,8`;
+  for (let i = 0; i <= n; i++) {
+    const x = (W / n) * i;
+    const y = 8 + Math.sin((i / n) * Math.PI * 6) * 6 + 14;
+    path += ` Q${x - W / n / 2},${y + 10} ${x},${y}`;
+    if (i > 0 && i < n) bulbs += `<ellipse class="bulb" cx="${x}" cy="${y + 7}" rx="4.5" ry="7" fill="${cols[i % cols.length]}" style="filter:drop-shadow(0 0 6px ${cols[i % cols.length]})"/>`;
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} 60" preserveAspectRatio="none"><path d="${path}" stroke="#2A4A3A" stroke-width="2" fill="none"/>${bulbs}</svg>`;
+}
+
 function bindNav() {
   const nav = $('nav');
   const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
@@ -45,53 +96,117 @@ function bindNav() {
   onScroll();
 }
 
-/* ── DATA HERO ── */
-function renderHeroDate() {
-  const el = $('hero-date');
-  if (!el) return;
-  const days = cfg.eventDays || [];
-  if (!days.length) return;
-  // estrai i numeri del giorno dalle label (es. "17 GIUGNO" → "17")
-  const nums = days.map(d => {
-    const m = d.label.match(/\d+/);
-    return m ? `<b>${m[0]}</b>` : d.label;
-  });
-  const month = days[0].label.match(/[A-Za-z]+/)?.[0] || 'giugno';
-  const time = (days[0].sub || '').match(/dalle \d+:\d+/)?.[0] || 'dalle 20:30';
-  const dateStr = nums.length === 1
-    ? `${nums[0]} ${month.toLowerCase()}`
-    : `${nums.join(' e ')} ${month.toLowerCase()}`;
-  el.innerHTML = `${dateStr} <span class="hero__dot"></span> ${time}`;
+/* ── TESTI DA CONFIGURAZIONE ── */
+function renderStatic() {
+  $('q-kid-age').textContent = cfg.childAge || '';
+  $('q-free-age').textContent = cfg.freeAge || '';
+  $('terms').textContent = cfg.depositTerms || '';
+  if (cfg.address) $('info-address').textContent = cfg.address;
+  if (cfg.contactPhone) {
+    document.querySelectorAll('[data-phone]').forEach(a => { a.textContent = cfg.contactPhone; a.href = telHref(cfg.contactPhone); });
+    document.querySelectorAll('[data-phone-btn]').forEach(a => { a.href = telHref(cfg.contactPhone); });
+  }
+  if (!cfg.onlinePayment && !cfg.paymentLink) {
+    $('pay-btn').textContent = 'Prenota il tavolo';
+    $('sum-note').textContent = "Riceverai la conferma: l'acconto lo verserai in masseria, come concordato con lo staff.";
+  }
 }
 
-/* ── GIORNI ── */
+function renderHero() {
+  const evs = MS.events();
+  if (evs.length) {
+    $('hero-dates').innerHTML = evs.map(ev =>
+      `<div class="hdate${ev.key === 'capodanno' ? ' hdate--red' : ''}"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(ev.title)}</span></div>`).join('');
+  }
+  const deps = evs.map(e => Number(e.depositAdult) || 0).filter(Boolean);
+  if (deps.length) {
+    const min = Math.min(...deps);
+    $('seal-price').textContent = (deps.every(d => d === min) ? '' : 'da ') + Math.round(min / 100) + '€';
+  } else $('seal').classList.add('hidden');
+}
+
+/* ── CARD DELLE FESTE ── */
+function renderEvents() {
+  $('events').innerHTML = MS.events().map(ev => {
+    const left = remaining[ev.id];
+    const full = left !== undefined && left <= 0;
+    const leftTxt = left === undefined ? '' : full ? 'Posti esauriti' : left <= 30 ? `Ultimi ${left} posti` : '';
+    return `<article class="ev">
+      <div class="ev__ico">${icon(ev)}</div>
+      <div class="ev__date">${esc(ev.label)}</div>
+      <h3>${esc(ev.title)}</h3>
+      <div class="ev__sub">${esc(ev.sub)}</div>
+      <div class="ev__prices">
+        <div class="ev__p"><b>${eur(ev.priceAdult)}</b><span>Adulti</span></div>
+        <div class="ev__p"><b>${eur(ev.priceChild)}</b><span>Bambini</span></div>
+      </div>
+      <div class="ev__dep">Acconto <b>${eur(ev.depositAdult)}</b> a persona</div>
+      <div class="ev__left">${esc(leftTxt)}</div>
+      <div class="ev__actions">
+        <button class="btn btn--ghost btn--sm" data-menu="${esc(ev.id)}" data-scroll="1">Vedi menù</button>
+        <button class="btn btn--gold btn--sm" data-goto-prenota data-event="${esc(ev.id)}" ${full ? 'disabled' : ''}>Prenota</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+/* ── MENÙ ── */
+function parseMenu(text) {
+  const secs = [], notes = [];
+  let cur = null;
+  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    if (l.startsWith('#')) { cur = { title: l.replace(/^#+\s*/, ''), items: [] }; secs.push(cur); }
+    else if (l.startsWith('>')) notes.push(l.replace(/^>\s*/, ''));
+    else { if (!cur) { cur = { title: '', items: [] }; secs.push(cur); } cur.items.push(l); }
+  });
+  return { secs, notes };
+}
+
+function renderMenuTabs() {
+  const evs = MS.events();
+  $('menu-tabs').innerHTML = evs.map(ev =>
+    `<button class="menu-tab" role="tab" data-menu="${esc(ev.id)}">${icon(ev)} ${esc(ev.title)}</button>`).join('');
+  if (evs[0]) showMenu(evs[0].id);
+}
+
+function showMenu(id) {
+  const ev = MS.event(id); if (!ev) return;
+  document.querySelectorAll('.menu-tab').forEach(t => {
+    const on = t.dataset.menu === id;
+    t.classList.toggle('active', on); t.setAttribute('aria-selected', on);
+  });
+  const { secs, notes } = parseMenu(ev.menu);
+  $('menu-card').innerHTML = `
+    <div class="menu-card__kicker">Masseria Sacramento</div>
+    <div class="menu-card__title">${esc(ev.title)}</div>
+    <div class="menu-card__date">${esc(ev.label.charAt(0) + ev.label.slice(1).toLowerCase())} · ${esc(ev.sub)}</div>
+    ${secs.length ? secs.map(s => `<div class="menu-sec">${s.title ? `<h4>${esc(s.title)}</h4>` : ''}<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')
+      : '<div class="menu-sec"><ul><li>Menù in arrivo: chiamaci per i dettagli.</li></ul></div>'}
+    ${notes.length ? `<div class="menu-notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
+    <div class="menu-card__price">Adulti <b>${eur(ev.priceAdult)}</b> &nbsp;·&nbsp; Bambini <b>${eur(ev.priceChild)}</b></div>
+    <button class="btn btn--red" data-goto-prenota data-event="${esc(ev.id)}">Prenota ${esc(ev.title)}</button>`;
+  trackEvent('ViewContent', { content_name: 'Menu ' + ev.title });
+}
+
+/* ── SCELTA FESTA NEL MODULO ── */
 function renderDays() {
-  const wrap = $('days');
-  wrap.innerHTML = '';
-  (cfg.eventDays || []).forEach((d, i) => {
-    const el = document.createElement('button');
-    el.className = 'day-opt' + (i === 0 ? ' active' : '');
-    el.type = 'button';
-    el.innerHTML = `<div class="day-opt__d">${d.label.replace(/ GIUGNO| GIU/i,'')}</div>
-                    <div class="day-opt__m">${d.label.match(/[A-Za-z]+$/) ? d.label.split(' ').slice(-1) : 'GIUGNO'}</div>
-                    <div class="day-opt__m">${d.sub}</div>`;
-    el.onclick = () => {
-      document.querySelectorAll('.day-opt').forEach(x => x.classList.remove('active'));
-      el.classList.add('active');
-      state.day = d.id;
-    };
-    wrap.appendChild(el);
-    if (i === 0) state.day = d.id;
-  });
+  $('days').innerHTML = MS.events().map(ev => {
+    const left = remaining[ev.id];
+    const full = left !== undefined && left <= 0;
+    return `<button type="button" class="day-opt${ev.id === state.event ? ' active' : ''}" data-day="${esc(ev.id)}" ${full ? 'disabled' : ''}>
+      <div class="day-opt__ico">${icon(ev)}</div>
+      <div class="day-opt__d">${esc(ev.title)}</div>
+      <div class="day-opt__m">${esc(ev.label)}${full ? ' · esaurito' : ''}</div>
+    </button>`;
+  }).join('');
+  $('days').querySelectorAll('.day-opt').forEach(b => b.addEventListener('click', () => selectEvent(b.dataset.day)));
 }
 
-/* ── TARIFFE (sezione prezzi) ── */
-function renderTiers() {
-  $('tier-adult-price').innerHTML = (cfg.priceAdult / 100).toFixed(0) + '<small>€</small>';
-  $('tier-child-price').innerHTML = (cfg.priceChild / 100).toFixed(0) + '<small>€</small>';
-  // etichette stepper
-  $('q-adult-price').textContent = eur(cfg.priceAdult).replace(',00', '');
-  $('q-kid-price').textContent = eur(cfg.priceChild).replace(',00', '');
+function selectEvent(id) {
+  if (!MS.event(id)) return;
+  state.event = id;
+  document.querySelectorAll('.day-opt').forEach(b => b.classList.toggle('active', b.dataset.day === id));
+  recalc();
 }
 
 /* ── STEPPER ── */
@@ -100,69 +215,75 @@ function bindSteppers() {
     const key = st.dataset.key;
     const min = Number(st.dataset.min || 0);
     st.querySelector('[data-act="minus"]').onclick = () => { state[key] = Math.max(min, state[key] - 1); recalc(); };
-    st.querySelector('[data-act="plus"]').onclick = () => { state[key] = Math.min(50, state[key] + 1); recalc(); };
+    st.querySelector('[data-act="plus"]').onclick = () => { state[key] = Math.min(30, state[key] + 1); recalc(); };
   });
 }
 
-/* ── RICALCOLO totale + pinta + righe ── */
+/* ── RICALCOLO ── */
 function recalc() {
-  // aggiorna i numeri nello stepper
   document.querySelectorAll('.stepper').forEach(st => {
-    const key = st.dataset.key;
-    const min = Number(st.dataset.min || 0);
+    const key = st.dataset.key, min = Number(st.dataset.min || 0);
     st.querySelector('.stepper__val').textContent = state[key];
     st.querySelector('[data-act="minus"]').disabled = state[key] <= min;
   });
 
+  const ev = MS.event(state.event);
   const people = state.adults + state.kids + state.kidsFree;
-  const amount = state.adults * cfg.priceAdult + state.kids * cfg.priceChild;
+  const { total, deposit, balance } = calcBooking(ev, state.adults, state.kids);
 
-  $('pint-amt').textContent = '€' + (amount / 100).toFixed(0);
-  $('pint-people').textContent = people + (people === 1 ? ' persona' : ' persone');
-  setPint(Math.min(people / 8, 1));
+  if (ev) {
+    $('q-adult-price').textContent = `${eur(ev.priceAdult)} · acconto ${eur(ev.depositAdult)}`;
+    $('q-kid-price').textContent = `${eur(ev.priceChild)} · acconto ${eur(ev.depositChild)}`;
+    $('sum-event').innerHTML = `${icon(ev)} ${esc(ev.title)}<small>${esc(ev.label)} · ${esc(ev.sub)}</small>`;
+  }
+  $('tree-people').textContent = people + (people === 1 ? ' persona' : ' persone');
+  $('tree-amt').textContent = eur(deposit);
+  setTree(people);
 
-  // riepilogo righe
-  const rows = [];
-  rows.push(row('Adulti × ' + state.adults, eur(state.adults * cfg.priceAdult)));
-  if (state.kids) rows.push(row('Bambini 6–18 × ' + state.kids, eur(state.kids * cfg.priceChild)));
-  if (state.kidsFree) rows.push(row('Under 6 × ' + state.kidsFree, 'Gratis', true));
+  const rows = [row(`Adulti × ${state.adults}`, eur(state.adults * (ev ? ev.priceAdult : 0)))];
+  if (state.kids) rows.push(row(`Bambini × ${state.kids}`, eur(state.kids * (ev ? ev.priceChild : 0))));
+  if (state.kidsFree) rows.push(row(`Piccolissimi × ${state.kidsFree}`, 'Gratis', true));
+  rows.push(`<div class="sum-row" style="border-top:1px solid var(--line);margin-top:.4rem;padding-top:.6rem"><span>Totale menù</span><span>${eur(total)}</span></div>`);
+  rows.push(`<div class="sum-row sum-row--dep"><span>Acconto ora</span><span>${eur(deposit)}</span></div>`);
+  rows.push(row('Saldo in masseria', eur(balance), true));
   $('sum-rows').innerHTML = rows.join('');
-  $('sum-total').innerHTML = `<span>Totale</span><span class="gold">${eur(amount)}</span>`;
 
-  // controllo capienza
   checkCapacityUI(people);
 }
-function row(l, v, muted) {
-  return `<div class="sum-row${muted ? ' sum-row--muted' : ''}"><span>${l}</span><span>${v}</span></div>`;
-}
+const row = (l, v, muted) => `<div class="sum-row${muted ? ' sum-row--muted' : ''}"><span>${l}</span><span>${v}</span></div>`;
 
-/* ── PINTA (riempimento) ── */
-function setPint(r) {
-  r = Math.max(0, Math.min(1, r));
-  const top = 18, bottom = 106, range = bottom - top;
-  const h = range * r, y = bottom - h;
-  const beer = $('beer'), foam = $('foam');
-  beer.setAttribute('y', y); beer.setAttribute('height', h);
-  if (r <= 0.001) { foam.style.opacity = 0; beer.style.opacity = 0; }
-  else { foam.style.opacity = 1; beer.style.opacity = 1; foam.setAttribute('y', Math.max(top - 2, y - 5)); }
+/* Albero: si accende una lucina per ogni persona */
+const LIGHTS = [[40,30],[30,44],[50,44],[22,62],[40,58],[58,62],[16,84],[32,76],[48,76],[64,84],[10,96],[26,92],[40,94],[54,92],[70,96]];
+const LCOLS = ['#F0CC72', '#D23B43', '#FFF9EF', '#7FD1A0', '#6FB6FF'];
+function setTree(people) {
+  const g = $('tree-lights'); if (!g) return;
+  if (!g.childElementCount) g.innerHTML = LIGHTS.map(([x, y]) => `<circle class="light" cx="${x}" cy="${y}" r="3"/>`).join('');
+  [...g.children].forEach((c, i) => {
+    const on = i < people;
+    c.classList.toggle('on', on);
+    c.style.fill = on ? LCOLS[i % LCOLS.length] : '';
+    c.style.filter = on ? `drop-shadow(0 0 3px ${LCOLS[i % LCOLS.length]})` : '';
+  });
+  $('tree-star').style.opacity = people >= 1 ? 1 : 0.3;
 }
 
 /* ── DISPONIBILITÀ ── */
 async function refreshAvailability() {
   try {
     const bks = await MS.getBookings();
-    const used = MS.countPeople(bks);
-    remaining = Math.max(0, MS.capacity() - used);
-  } catch (e) { remaining = null; }
+    remaining = {};
+    MS.events().forEach(ev => { remaining[ev.id] = Math.max(0, MS.capacity(ev.id) - MS.countPeople(bks, ev.id)); });
+  } catch (e) { remaining = {}; }
 }
 
 function checkCapacityUI(people) {
   const warn = $('cap-warn');
-  if (remaining !== null && people > remaining) {
+  const left = remaining[state.event];
+  if (left !== undefined && people > left) {
     warn.classList.remove('hidden');
-    warn.textContent = remaining <= 0
-      ? 'I posti per l\'evento sono esauriti. Chiama il numero in fondo alla pagina per la lista d\'attesa.'
-      : `Restano solo ${remaining} posti: riduci il numero di persone per completare la prenotazione.`;
+    warn.textContent = left <= 0
+      ? 'I posti per questa festa sono esauriti. Chiamaci per la lista d\'attesa o scegli un\'altra data.'
+      : `Restano solo ${left} posti per questa festa: riduci il numero di persone o chiamaci.`;
     $('pay-btn').disabled = true;
   } else {
     warn.classList.add('hidden');
@@ -177,94 +298,75 @@ function validate() {
   const cognome = $('f-cognome').value.trim();
   const tel = $('f-tel').value.trim();
   const email = $('f-email').value.trim();
-  if (!state.day) { err.textContent = 'Scegli la serata.'; return null; }
+  const note = $('f-note').value.trim().slice(0, 300);
+  if (!MS.event(state.event)) { err.textContent = 'Scegli la festa.'; return null; }
   if (!nome || !cognome) { err.textContent = 'Inserisci nome e cognome.'; return null; }
   if (!/^[\d\s+().-]{6,}$/.test(tel)) { err.textContent = 'Inserisci un numero di telefono valido.'; return null; }
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'L\'email non sembra valida.'; return null; }
   if (!$('f-privacy').checked) { err.textContent = 'Accetta il trattamento dei dati per procedere.'; return null; }
-  if (state.adults < 1) { err.textContent = 'È richiesto almeno un adulto nella prenotazione.'; return null; }
   err.textContent = '';
-  return { nome, cognome, tel, email };
+  return { nome, cognome, tel, email, note };
 }
 
-/* ── PAGAMENTO ── */
+/* ── PRENOTAZIONE + ACCONTO ── */
 async function handlePay() {
   const data = validate();
   if (!data) return;
 
+  const ev = MS.event(state.event);
   const people = state.adults + state.kids + state.kidsFree;
-  const amount = state.adults * cfg.priceAdult + state.kids * cfg.priceChild;
+  const { total, deposit, balance } = calcBooking(ev, state.adults, state.kids);
 
-  // ricontrolla capienza in tempo reale
   await refreshAvailability();
-  if (remaining !== null && people > remaining) { recalc(); return; }
+  const left = remaining[ev.id];
+  if (left !== undefined && people > left) { renderDays(); recalc(); return; }
 
   const btn = $('pay-btn');
+  const btnTxt = btn.textContent;
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span> Attendere…';
 
+  const online = !!cfg.onlinePayment || !!cfg.paymentLink;
   const booking = {
     ...data,
-    day: state.day,
-    adults: state.adults, kids: state.kids, kidsFree: state.kidsFree,
-    people, amount,
-    payment: 'pending', source: 'online',
-    note: '', createdAt: new Date().toISOString(),
+    day: ev.id, eventTitle: ev.title,
+    adults: state.adults, kids: state.kids, kidsFree: state.kidsFree, people,
+    total, deposit, amount: deposit, balance, depositPaid: 0,
+    payment: online ? 'pending' : 'da_saldare', source: 'online',
+    createdAt: new Date().toISOString(),
   };
 
   let bid = '';
   try { bid = await MS.addBooking(booking); } catch (e) { bid = 'tmp_' + Date.now(); }
+  try { localStorage.setItem('ms_pending', JSON.stringify({ bid, ...booking })); } catch (e) {}
+  trackEvent('InitiateCheckout', { value: deposit / 100, currency: 'EUR', num_items: people });
 
-  const params = new URLSearchParams({
-    bid, nome: data.nome, cognome: data.cognome, tel: data.tel,
-    day: state.day, adults: state.adults, kids: state.kids, kidsFree: state.kidsFree,
-    amount,
-  });
-  const successUrl = window.location.origin + '/grazie?' + params.toString();
-  const cancelUrl = window.location.origin + '/#prenota';
-
-  localStorage.setItem('ms_pending', JSON.stringify({ bid, ...booking }));
-  trackEvent('InitiateCheckout', { value: amount / 100, currency: 'EUR', num_items: people });
-
-  // 1) Stripe Checkout via serverless function
-  const items = [];
-  if (state.adults > 0 && cfg.stripePriceAdult) items.push({ price: cfg.stripePriceAdult, quantity: state.adults });
-  if (state.kids > 0 && cfg.stripePriceChild) items.push({ price: cfg.stripePriceChild, quantity: state.kids });
-
-  if (cfg.stripePk && items.length) {
+  // 1) Stripe Checkout (importo calcolato dal server)
+  if (cfg.onlinePayment) {
     try {
       const resp = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          adulti: state.adults,
-          bambini: state.kids,
-          nome: data.nome,
-          telefono: data.tel,
-          priceAdult: cfg.stripePriceAdult,
-          priceChild: cfg.stripePriceChild,
-          successUrl,
-          cancelUrl,
-        }),
+        body: JSON.stringify({ eventId: ev.id, adults: state.adults, kids: state.kids, kidsFree: state.kidsFree,
+                               bid, nome: data.nome, cognome: data.cognome, tel: data.tel }),
       });
-      const result = await resp.json();
+      const result = await resp.json().catch(() => ({}));
       if (result.url) { window.location.href = result.url; return; }
-      throw new Error(result.error || 'Errore server');
+      throw new Error(result.error || 'errore del server');
     } catch (e) {
-      $('pay-err').textContent = 'Pagamento non disponibile: ' + (e.message || 'errore Stripe') + '. La prenotazione è stata registrata, ti ricontatteremo.';
+      $('pay-err').textContent = 'Pagamento non disponibile (' + (e.message || 'errore') + '). La richiesta è stata registrata: ti richiameremo per confermare.';
     }
   } else if (cfg.paymentLink) {
-    // 2) Payment Link generico
-    window.location.href = cfg.paymentLink + (cfg.paymentLink.includes('?') ? '&' : '?') +
-      'client_reference_id=' + encodeURIComponent(bid);
+    // 2) Payment Link Stripe (importo fisso)
+    window.location.href = cfg.paymentLink + (cfg.paymentLink.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(bid);
     return;
   } else {
-    // 3) Nessun pagamento configurato → prenota e salda in struttura
-    window.location.href = successUrl + '&unpaid=1';
+    // 3) Nessun pagamento online: prenotazione registrata, acconto da versare
+    const p = new URLSearchParams({ bid, unpaid: '1' });
+    window.location.href = '/grazie?' + p.toString();
     return;
   }
 
-  // ripristina pulsante in caso di errore
   btn.disabled = false;
-  btn.innerHTML = 'Paga e prenota';
+  btn.textContent = btnTxt;
 }

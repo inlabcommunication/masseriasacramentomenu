@@ -1,148 +1,139 @@
-# Festa della Birra · Masseria Sacramento
+# Le Feste in Masseria · Masseria Sacramento
 
-Landing page con prenotazione dinamica + dashboard staff per l'evento
-**Festa della Birra** (17 e 18 giugno, dalle 20:30) alla Masseria Sacramento,
-C.da Sacramento S.S. 7 — Palagianello (TA).
+Sito con prenotazione **con acconto online** per:
 
-Il visitatore sceglie la serata e quante persone (adulti 15€, bambini 6–18 anni 10€,
-under 6 gratis), paga online e riceve una pagina di conferma da mostrare all'ingresso.
-Lo staff vede tutto in dashboard, con tetto massimo di **800 persone** e possibilità di
-aggiungere a mano le prenotazioni prese al telefono.
+- **Pranzo di Natale** (25 dicembre)
+- **Pranzo di Santo Stefano** (26 dicembre)
+- **Cenone di Capodanno** (31 dicembre)
+
+Il cliente sceglie la festa e il numero di persone, vede il menù e paga **solo l'acconto**.
+Il resto lo salda in masseria il giorno della festa. Lo staff gestisce tutto dalla dashboard.
+
+È nato dal progetto della Festa della Birra: usa la stessa struttura, lo stesso Firebase e
+la stessa dashboard. Le prenotazioni della Festa della Birra restano nella scheda **Clienti**.
 
 ---
 
 ## 1. Struttura
 
 ```
-index.html            Landing + prenotazione
-grazie.html           Pagina di conferma / "biglietto"
+index.html            Pagina pubblica: feste, menù, come funziona l'acconto, prenotazione
+grazie.html           Conferma / "biglietto" con totale, acconto versato e saldo
 admin/login.html      Accesso staff
-admin/dashboard.html  Dashboard (capienza, prenotazioni, aggiunta manuale, impostazioni)
-assets/css/           global.css · landing.css · dashboard.css
-assets/js/            storage.js (dati) · pixel.js · landing.js · dashboard.js
-vercel.json           Rewrites e URL puliti
+admin/dashboard.html  Dashboard: capienza per festa, prenotazioni, aggiunta da telefono, impostazioni
+api/checkout.js       Crea il pagamento Stripe dell'acconto (importo calcolato dal server)
+api/verify.js         Verifica con Stripe che l'acconto sia stato pagato
+api/_config.js        Legge prezzi e acconti da Firestore, per il server
+assets/js/storage.js  Dati (Firestore + fallback locale), menù e prezzi di partenza
 ```
 
-Pagine pubbliche: `/` e `/grazie`. Area staff: `/admin` → login → `/admin/dashboard`.
-Password staff predefinita: **`sacramento2026`** (modificabile in *Impostazioni*).
+Password staff predefinita: **`sacramento2026`**. Cambiala da *Impostazioni → Accesso dashboard*.
 
 ---
 
-## 2. Avvio rapido (demo)
+## 2. Feste, prezzi, acconti e menù
 
-Funziona subito senza configurare nulla: i dati vengono salvati nel **browser**
-(`localStorage`). Utile per provarlo, ma le prenotazioni restano solo sul dispositivo
-in uso. Per un evento vero serve Firebase (vedi sotto): la dashboard mostra un avviso
-quando è in modalità locale.
+Si modificano tutti da **Dashboard → Impostazioni → Feste e menù**:
+nome, data, orario, prezzo adulto e bambino, **acconto** adulto e bambino, capienza e menù.
 
-Per provarlo in locale serve un piccolo server (i moduli JS non funzionano da `file://`):
+Scrivi il menù così:
+
+```
+# Antipasti
+Burrata pugliese con pomodorini secchi
+Pettole calde
+# Primi
+Orecchiette al ragù di braciole
+> Acqua, vino della casa e caffè inclusi
+```
+
+- `# ...` è il titolo di una portata
+- ogni riga è un piatto
+- `> ...` è una nota in fondo al menù
+
+> ⚠️ Menù e prezzi di partenza sono **di esempio**: sostituiscili con quelli veri prima di pubblicare.
+
+Ogni festa ha la **sua capienza**. Occupano un posto le prenotazioni con *acconto versato*,
+*acconto da versare* e *saldato*. Quelle online *in attesa* (pagamento non completato) non contano.
+
+---
+
+## 3. Pagamento dell'acconto con Stripe
+
+L'importo **lo calcola il server**, leggendo prezzi e acconti dalla dashboard.
+Il browser del cliente invia solo la festa scelta e il numero di persone.
+Non servono più i Price ID di Stripe.
+
+1. Su Stripe copia la **chiave segreta** (`sk_live_…`, oppure `sk_test_…` per le prove).
+2. Su Vercel → progetto → *Settings → Environment Variables* aggiungi
+   `STRIPE_SECRET_KEY` = la chiave segreta. Poi fai un nuovo deploy.
+3. Apri la dashboard almeno una volta: al primo accesso salva in Firestore la configurazione
+   delle feste, che il server usa per calcolare l'acconto.
+4. In *Impostazioni → Pagamenti online* spunta **Attiva il pagamento dell'acconto con Stripe**.
+
+Dopo il pagamento Stripe riporta il cliente su `/grazie`. La pagina chiede al server
+(`/api/verify`) se il pagamento è andato a buon fine e solo allora segna
+**Acconto versato**. Non basta più aprire `/grazie` per risultare pagati.
+
+Le altre due modalità restano:
+
+- **Payment Link**: un link `https://buy.stripe.com/…` a importo fisso. Lo staff deve
+  controllare il pagamento.
+- **Nessun pagamento online**: la prenotazione viene registrata come **acconto da versare**.
+
+Se un cliente paga ma chiude la pagina prima di tornare su `/grazie`, la prenotazione resta
+*in attesa*. In quel caso controlla Stripe e premi **✓ Acconto** in dashboard.
+
+---
+
+## 4. Dashboard
+
+- **Prenotazioni**: capienza separata per ogni festa; numero di prenotazioni per stato;
+  acconti incassati e somma ancora da incassare in masseria; filtri; esportazione CSV.
+  Su ogni riga ci sono i pulsanti:
+  - **✓ Acconto**: l'acconto è arrivato
+  - **€ Saldato**: il giorno della festa il cliente ha pagato il resto
+  - modifica ed elimina
+- **Clienti**: lo storico delle feste passate (compresa la Festa della Birra).
+- **+ Aggiungi (telefono)**: prenotazioni prese al telefono o in masseria, con totale e acconto
+  calcolati in automatico.
+- **Impostazioni**: feste e menù, età dei bambini, telefono, testo delle condizioni
+  dell'acconto, pagamenti, Meta Pixel e password.
+
+---
+
+## 5. Prova in locale
 
 ```bash
-cd masseria-sacramento-festa
 python3 -m http.server 8080
-# apri http://localhost:8080
 ```
 
----
-
-## 3. Firebase (consigliato per l'evento reale)
-
-Senza un database condiviso, la cassa non vede le prenotazioni fatte dai clienti sui
-loro telefoni. Firebase Firestore risolve questo (piano gratuito sufficiente).
-
-1. Vai su <https://console.firebase.google.com> → **Crea progetto**.
-2. **Build → Firestore Database → Crea database** (modalità produzione va bene).
-3. In **Regole** consenti lettura/scrittura alle collezioni dell'evento, ad es.:
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{db}/documents {
-       match /bookings/{doc} { allow read, write: if true; }
-       match /config/{doc}   { allow read, write: if true; }
-     }
-   }
-   ```
-   (Regole aperte = semplici ma pubbliche. Per più sicurezza limita la scrittura della
-   config o usa Firebase App Check.)
-4. **Impostazioni progetto → Le tue app → Web** → copia l'oggetto `firebaseConfig`.
-5. Incollalo in **`assets/js/storage.js`**, nel blocco indicato:
-   ```js
-   const firebaseConfig = {
-     apiKey: "…", authDomain: "…", projectId: "…",
-     storageBucket: "…", messagingSenderId: "…", appId: "…"
-   };
-   ```
-
-Appena `projectId` è valido, il sito passa automaticamente al cloud e la dashboard si
-aggiorna in tempo reale su tutti i dispositivi.
-
----
-
-## 4. Pagamenti Stripe (prezzi dinamici, senza backend)
-
-Le quantità (adulti/bambini) variano a ogni ordine, quindi si usa il **Checkout
-client-only** di Stripe con due prezzi predefiniti.
-
-1. Crea un account su <https://dashboard.stripe.com>.
-2. **Prodotti** → crea due prezzi:
-   - *Ticket adulto* → **15,00 €** (one-time) → copia il **Price ID** (`price_…`).
-   - *Ticket bambino 6–18* → **10,00 €** (one-time) → copia il **Price ID**.
-3. Abilita il **client-only Checkout**: Impostazioni Stripe → Checkout →
-   *Client-only integration* attivo, e aggiungi il dominio del sito tra quelli consentiti.
-4. Copia la **Publishable key** (`pk_live_…` oppure `pk_test_…` per le prove).
-5. In dashboard → **Impostazioni → Pagamenti Stripe** incolla:
-   Publishable key, Price ID adulto, Price ID bambino → **Salva**.
-
-Al pagamento riuscito Stripe riporta su `/grazie`, che conferma la prenotazione.
-
-**Alternative:**
-- *Payment Link*: incolla un link `https://buy.stripe.com/…` nel campo apposito
-  (usato se non imposti i Price ID). Nota: un Payment Link ha importo fisso.
-- *Nessuna configurazione*: il pulsante registra comunque la prenotazione come
-  **“da saldare in struttura”** e mostra la pagina di conferma.
-
-I prezzi mostrati a video si impostano in *Impostazioni → Evento e capienza* (devono
-coincidere con quelli su Stripe).
-
----
-
-## 5. Dashboard staff
-
-- **Prenotazioni**: barra di **capienza X / 800**, statistiche (pagate, da saldare,
-  in attesa, incasso), filtri (serata, pagamento, origine, ricerca), tabella ed
-  esportazione **CSV**. Ogni riga può essere segnata come pagata, modificata o eliminata.
-- **+ Aggiungi (telefono)**: registra a mano le prenotazioni ricevute in chiamata
-  (nome, telefono, serata, numero di persone, pagato o da saldare). Vengono conteggiate
-  nella capienza esattamente come quelle online; se superi gli 800 chiede conferma.
-- **Impostazioni**: capienza massima (default **800**), prezzi, telefono di contatto,
-  chiavi Stripe, Meta Pixel e password staff.
-
-Conteggio capienza: contano le prenotazioni **pagate** e **da saldare** (online o
-manuali). Le prenotazioni online non completate (in attesa) non occupano posti.
-
----
+Poi apri `http://localhost:8080/index.html`. Pagamenti Stripe e URL brevi (`/grazie`,
+`/admin`) funzionano solo su Vercel, oppure con `vercel dev`.
 
 ## 6. Deploy su Vercel
 
-```bash
-npm i -g vercel
-cd masseria-sacramento-festa
-vercel        # anteprima
-vercel --prod # produzione
-```
-
-Oppure: nuovo progetto su <https://vercel.com> → importa la cartella/repo → deploy.
-`vercel.json` gestisce gli URL puliti (`/grazie`, `/admin`, `/admin/dashboard`).
-
-Dopo il deploy ricordati di aggiungere il dominio Vercel tra quelli consentiti in Stripe.
+Importa la cartella o il repository su Vercel. `vercel.json` gestisce gli URL brevi.
+Il pacchetto `stripe` per le funzioni in `api/` si installa automaticamente.
 
 ---
 
-## 7. Checklist pre-evento
+## 7. Sicurezza: da sapere
 
-- [ ] Config Firebase inserita in `storage.js` (multi-dispositivo).
-- [ ] Prezzi Stripe creati e Price ID + Publishable key salvati in dashboard.
-- [ ] Dominio del sito autorizzato in Stripe.
-- [ ] Capienza confermata (800 o altro) in Impostazioni.
+- **Regole Firestore aperte.** Il progetto usa regole aperte (`allow read, write: if true`).
+  Chiunque conosca il progetto Firebase può leggere e modificare prenotazioni e configurazione.
+  Per le feste ci sono dati personali (nomi, telefoni, note sulle allergie), quindi il passo
+  successivo consigliato è aggiungere **Firebase Authentication** per lo staff e chiudere le regole.
+- **Password staff.** Ora è salvata come *hash*, non più in chiaro. Il controllo però avviene
+  ancora nel browser: protegge dagli sguardi, non da un attacco mirato.
+- **Importo dell'acconto pagato.** È registrato in dashboard come *Acconto versato*: se non
+  corrisponde a quello atteso, verifica su Stripe.
+
+## 8. Checklist prima di pubblicare
+
+- [ ] Menù, prezzi, acconti, orari e capienze veri in *Feste e menù*.
+- [ ] Testo delle condizioni dell'acconto (rimborsi e disdette) deciso dalla masseria.
+- [ ] `STRIPE_SECRET_KEY` su Vercel e pagamento online attivato in dashboard.
 - [ ] Password staff cambiata.
-- [ ] Prova completa: prenotazione di test → pagina `/grazie` → comparsa in dashboard.
+- [ ] Prova completa con chiave `sk_test_`: prenotazione → pagamento → `/grazie` → riga
+      "Acconto versato" in dashboard.

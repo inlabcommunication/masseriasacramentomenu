@@ -3,53 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grazie · Festa della Birra — Masseria Sacramento</title>
+<title>Prenotazione · Natale e Capodanno — Masseria Sacramento</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1F17">
 <link rel="stylesheet" href="/assets/css/global.css">
 <style>
   .thanks { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; padding: 5rem 1.4rem 3rem; position: relative; overflow: hidden;
-            background: radial-gradient(120% 80% at 50% 0%, rgba(233,169,29,0.18), transparent 55%), var(--espresso); }
-  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: fall linear forwards; }
-  @keyframes fall { 0%{transform:translateY(-20px) rotate(0); opacity:0;} 10%{opacity:1;} 100%{transform:translateY(105svh) rotate(540deg); opacity:0;} }
-
+            background: radial-gradient(120% 80% at 50% 0%, rgba(217,174,78,0.18), transparent 55%),
+                        radial-gradient(80% 60% at 50% 100%, rgba(179,36,45,0.25), transparent 60%), var(--espresso); }
+  .thanks > * { position: relative; z-index: 2; }
   .check { width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; margin: 0 auto 1.6rem;
            background: radial-gradient(circle at 50% 35%, var(--gold-bright), var(--gold) 65%, var(--gold-deep));
-           box-shadow: 0 16px 44px rgba(233,169,29,0.4); animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; }
-  .check svg { width: 42px; height: 42px; }
+           box-shadow: 0 16px 44px rgba(217,174,78,0.4); animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; font-size: 2.4rem; }
+  .check--wait { background: rgba(245,236,221,0.08); box-shadow: none; border: 1px solid var(--line-strong); }
+  .check--err  { background: radial-gradient(circle at 50% 35%, var(--xmas-red-2), var(--xmas-red)); box-shadow: 0 16px 44px rgba(179,36,45,0.4); }
   @keyframes pop { 0%{transform:scale(0);} 100%{transform:scale(1);} }
 
-  .thanks h1 { font-family: 'Oswald', sans-serif; font-weight: 700; text-transform: uppercase; color: var(--foam);
-               font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1.02; letter-spacing: 0.01em; }
-  .thanks h1 em { font-style: italic; color: var(--gold); }
-  .thanks__sub { color: var(--cream); font-size: 1.1rem; margin-top: 0.8rem; max-width: 460px; }
+  .thanks h1 { font-family: 'Playfair Display', serif; font-weight: 800; color: var(--foam); font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1.05; }
+  .thanks h1 em { font-family: 'Great Vibes', cursive; font-style: normal; font-weight: 400; color: var(--gold); font-size: 1.15em; }
+  .thanks__sub { color: var(--cream); font-size: 1.08rem; margin-top: 0.8rem; max-width: 480px; }
 
-  /* TICKET */
-  .ticket { position: relative; width: 100%; max-width: 430px; margin: 2.4rem auto 0;
-            background: linear-gradient(165deg, #2E1D10, var(--malt)); border: 1px solid var(--line-strong);
-            border-radius: 20px; box-shadow: var(--shadow); text-align: left; overflow: hidden; }
-  .ticket__top { background: var(--gold); color: var(--espresso); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
-  .ticket__top b { font-family: 'Anton', sans-serif; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.02em; }
-  .ticket__top span { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .ticket { width: 100%; max-width: 440px; margin: 2.2rem auto 0; background: linear-gradient(165deg, var(--malt-2), var(--malt));
+            border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: var(--shadow); text-align: left; overflow: hidden; }
+  .ticket__top { background: var(--xmas-red); color: var(--foam); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+                 border-bottom: 3px solid var(--gold); }
+  .ticket__top b { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+  .ticket__top span { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
   .ticket__perf { height: 0; border-top: 2px dashed var(--line-strong); position: relative; }
   .ticket__perf::before, .ticket__perf::after { content:''; position:absolute; top:-11px; width:22px; height:22px; border-radius:50%; background: var(--espresso); }
   .ticket__perf::before { left:-11px; } .ticket__perf::after { right:-11px; }
   .ticket__body { padding: 1.5rem 1.5rem 1.7rem; }
-  .ticket__name { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 600; color: var(--foam); line-height: 1.1; }
-  .ticket__row { display: flex; justify-content: space-between; padding: 0.55rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
-  .ticket__row:last-of-type { border-bottom: none; }
+  .ticket__name { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; color: var(--foam); line-height: 1.1; }
+  .ticket__row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
   .ticket__row span:first-child { color: var(--muted); font-family: 'Oswald'; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; }
-  .ticket__row span:last-child { color: var(--foam); font-weight: 600; }
-  .ticket__tot { color: var(--gold) !important; font-size: 1.15rem; font-family: 'Anton'; }
-  .ticket__ref { margin-top: 1rem; background: rgba(233,169,29,0.08); border: 1px dashed rgba(233,169,29,0.4); border-radius: 12px; padding: 0.9rem 1rem; }
+  .ticket__row span:last-child { color: var(--foam); font-weight: 600; text-align: right; }
+  .ticket__row--big span:last-child { color: var(--gold-bright); font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+  .ticket__ref { margin-top: 1rem; background: rgba(217,174,78,0.08); border: 1px dashed rgba(217,174,78,0.4); border-radius: 12px; padding: 0.9rem 1rem; }
   .ticket__ref b { display:block; font-family:'Oswald'; font-size:0.66rem; letter-spacing:0.16em; text-transform:uppercase; color: var(--gold); margin-bottom: 0.2rem; }
-  .ticket__ref .phone { font-family: 'Anton'; font-size: 1.5rem; color: var(--foam); letter-spacing: 0.02em; }
+  .ticket__ref .phone { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--foam); }
 
-  .present-note { max-width: 430px; margin: 1.4rem auto 0; font-size: 0.92rem; color: var(--cream); background: var(--malt);
+  .present-note { max-width: 440px; margin: 1.4rem auto 0; font-size: 0.92rem; color: var(--cream); background: var(--malt);
                   border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; }
   .present-note b { color: var(--gold); }
-  .unpaid-badge { display:inline-block; margin-top: 0.6rem; background: rgba(217,105,76,0.15); border:1px solid rgba(217,105,76,0.5); color:#f3b8a6; font-family:'Oswald'; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; padding:0.4rem 0.9rem; border-radius:999px; }
+  .badge-due { display:inline-block; margin-top: 0.8rem; background: rgba(179,36,45,0.2); border:1px solid rgba(210,59,67,0.55); color:#F6C3C0; font-family:'Oswald'; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; padding:0.4rem 0.9rem; border-radius:999px; }
   .thanks__actions { margin-top: 2rem; display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
   .thanks__foot { margin-top: 2.4rem; color: var(--muted); font-size: 0.82rem; }
   .thanks__foot a { color: var(--gold); }
@@ -58,32 +55,23 @@
 <body>
 
 <main class="thanks">
-  <div class="confetti" id="confetti"></div>
+  <div class="snow" id="snow"></div>
 
-  <div class="check">
-    <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#1C120B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </div>
+  <div class="check check--wait" id="check"><span class="spinner" style="border-color:rgba(245,236,221,.3);border-top-color:var(--gold)"></span></div>
+  <h1 id="title">Un attimo…</h1>
+  <p class="thanks__sub" id="sub">Stiamo verificando la tua prenotazione.</p>
+  <div id="badge"></div>
 
-  <h1>Grazie, <em id="t-name">!</em></h1>
-  <p class="thanks__sub">La tua prenotazione alla <b>Festa della Birra</b> è confermata. Ti aspettiamo alla Masseria Sacramento!</p>
-  <div id="unpaid-wrap"></div>
-
-  <!-- TICKET -->
-  <div class="ticket">
-    <div class="ticket__top">
-      <b>Festa della Birra</b>
-      <span id="t-day">17 giugno</span>
-    </div>
+  <div class="ticket hidden" id="ticket">
+    <div class="ticket__top"><b id="t-event">—</b><span id="t-date">—</span></div>
     <div class="ticket__perf"></div>
     <div class="ticket__body">
       <div class="ticket__name" id="t-fullname">—</div>
       <div style="margin-top:1rem">
-        <div class="ticket__row"><span>Serata</span><span id="t-day2">17 giugno · 20:30</span></div>
-        <div class="ticket__row" id="t-adults-row"><span>Adulti</span><span id="t-adults">1</span></div>
-        <div class="ticket__row" id="t-kids-row"><span>Bambini 8–18</span><span id="t-kids">0</span></div>
-        <div class="ticket__row" id="t-free-row"><span>Under 8</span><span id="t-free">0</span></div>
-        <div class="ticket__row"><span>Totale persone</span><span id="t-people">1</span></div>
-        <div class="ticket__row"><span>Importo</span><span class="ticket__tot" id="t-amount">€15</span></div>
+        <div class="ticket__row"><span>Persone</span><span id="t-people">—</span></div>
+        <div class="ticket__row"><span>Totale menù</span><span id="t-total">—</span></div>
+        <div class="ticket__row"><span id="t-dep-label">Acconto versato</span><span id="t-deposit">—</span></div>
+        <div class="ticket__row ticket__row--big"><span>Da saldare in masseria</span><span id="t-balance">—</span></div>
       </div>
       <div class="ticket__ref">
         <b>Prenotazione a nome di · telefono</b>
@@ -92,8 +80,8 @@
     </div>
   </div>
 
-  <div class="present-note">
-    All'ingresso <b>mostra questo schermo</b> oppure comunica il <b>numero di telefono</b> collegato alla prenotazione. È tutto qui!
+  <div class="present-note hidden" id="note">
+    Il giorno della festa <b>mostra questo schermo</b> oppure comunica il <b>nome e il telefono</b> della prenotazione. Ti aspettiamo!
   </div>
 
   <div class="thanks__actions">
@@ -107,81 +95,106 @@
 <script type="module">
 import { MS } from '/assets/js/storage.js';
 
-const p = new URLSearchParams(location.search);
-let d = Object.fromEntries(p.entries());
+const $ = id => document.getElementById(id);
+const eur = c => '€ ' + ((Number(c) || 0) / 100).toFixed(2).replace('.', ',').replace(',00', '');
+const q = new URLSearchParams(location.search);
+const sid = q.get('session_id');
+const unpaid = q.get('unpaid') === '1';
 
-// fallback dal localStorage (se Stripe non ha passato i parametri)
-if (!d.nome) {
-  try { const pend = JSON.parse(localStorage.getItem('ms_pending') || '{}'); d = { ...pend, ...d }; } catch (e) {}
-}
+let pend = {};
+try { pend = JSON.parse(localStorage.getItem('ms_pending') || '{}'); } catch (e) {}
 
-const adults = +d.adults || 0, kids = +d.kids || 0, kidsFree = +d.kidsFree || 0;
-const people = adults + kids + kidsFree;
-const amount = +d.amount || 0;
-const unpaid = d.unpaid === '1';
-
-function dayLabel(id) {
-  const map = { '2026-06-17': '17 giugno', '2026-06-18': '18 giugno' };
-  return map[id] || (id || '—');
-}
-
-// popola UI
-const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-set('t-name', (d.nome || 'a presto') + '!');
-set('t-fullname', ((d.nome || '') + ' ' + (d.cognome || '')).trim() || '—');
-set('t-day', dayLabel(d.day));
-set('t-day2', dayLabel(d.day) + ' · dalle 20:30');
-set('t-adults', adults);
-set('t-kids', kids);
-set('t-free', kidsFree);
-set('t-people', people + (people === 1 ? ' persona' : ' persone'));
-set('t-amount', '€' + (amount / 100).toFixed(0));
-set('t-phone', d.tel || '—');
-if (!kids) document.getElementById('t-kids-row').remove();
-if (!kidsFree) document.getElementById('t-free-row').remove();
-
-if (unpaid) {
-  document.getElementById('unpaid-wrap').innerHTML =
-    '<span class="unpaid-badge">Da saldare in struttura</span>';
-  document.querySelector('.thanks__sub').innerHTML =
-    'La tua prenotazione alla <b>Festa della Birra</b> è registrata. Salda il ticket in struttura: ti aspettiamo!';
-}
-
-// segna la prenotazione come pagata / da saldare nel database
-(async () => {
-  try {
-    await MS.loadCfg();
-    if (d.bid && !d.bid.startsWith('tmp_')) {
-      await MS.updateBooking(d.bid, {
-        payment: unpaid ? 'da_saldare' : 'paid',
-        paidAt: new Date().toISOString(),
-      });
-    } else {
-      // nessun id valido: crea il record ora (fallback)
-      await MS.addBooking({
-        nome: d.nome || '', cognome: d.cognome || '', tel: d.tel || '', email: d.email || '',
-        day: d.day || '', adults, kids, kidsFree, people, amount,
-        payment: unpaid ? 'da_saldare' : 'paid', source: 'online',
-        note: '', createdAt: new Date().toISOString(), paidAt: new Date().toISOString(),
-      });
-    }
-    localStorage.removeItem('ms_pending');
-    if (window.fbq) window.fbq('track', 'Purchase', { value: amount / 100, currency: 'EUR' });
-  } catch (e) { console.warn('Aggiornamento prenotazione non riuscito:', e); }
+// neve
+(function () {
+  const box = $('snow'); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('span'); f.className = 'flake';
+    const s = 2 + Math.random() * 5; f.style.width = f.style.height = s + 'px';
+    f.style.left = Math.random() * 100 + '%'; f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    f.style.animationDuration = (8 + Math.random() * 10) + 's'; f.style.animationDelay = (-Math.random() * 18) + 's';
+    box.appendChild(f);
+  }
 })();
 
-// confetti dorati
-(function () {
-  const box = document.getElementById('confetti');
-  const cols = ['#E9A91D', '#F6C141', '#F4E7D2', '#C8861A'];
-  for (let i = 0; i < 70; i++) {
-    const c = document.createElement('i');
-    c.style.left = Math.random() * 100 + '%';
-    c.style.background = cols[i % cols.length];
-    c.style.animationDuration = (2.4 + Math.random() * 2.2) + 's';
-    c.style.animationDelay = (Math.random() * 0.8) + 's';
-    c.style.transform = `scale(${0.6 + Math.random()})`;
-    box.appendChild(c);
+function showTicket(d, depositLabel) {
+  const ev = MS.event(d.eventId || d.day);
+  const people = (+d.adults || 0) + (+d.kids || 0) + (+d.kidsFree || 0);
+  const pl = (n, one, many) => `${n} ${+n === 1 ? one : many}`;
+  const parts = [pl(+d.adults || 0, 'adulto', 'adulti')];
+  if (+d.kids) parts.push(pl(d.kids, 'bambino', 'bambini'));
+  if (+d.kidsFree) parts.push(pl(d.kidsFree, 'piccolissimo', 'piccolissimi'));
+  $('t-event').textContent = d.eventTitle || (ev && ev.title) || 'Le Feste in Masseria';
+  $('t-date').textContent = ev ? ev.label : '';
+  $('t-fullname').textContent = ((d.nome || '') + ' ' + (d.cognome || '')).trim() || '—';
+  $('t-people').textContent = `${people} (${parts.join(', ')})`;
+  $('t-total').textContent = eur(d.total);
+  $('t-dep-label').textContent = depositLabel;
+  $('t-deposit').textContent = eur(d.deposit);
+  $('t-balance').textContent = eur(d.balance != null ? d.balance : Math.max(0, (d.total || 0) - (d.deposit || 0)));
+  $('t-phone').textContent = d.tel || '—';
+  $('ticket').classList.remove('hidden');
+  $('note').classList.remove('hidden');
+}
+
+function ok(name) {
+  $('check').className = 'check'; $('check').textContent = '🎄';
+  $('title').innerHTML = 'Grazie, <em></em>';
+  $('title').querySelector('em').textContent = (name || 'a presto') + '!';
+}
+
+(async () => {
+  const cfg = await MS.loadCfg();
+  if (cfg.contactPhone) {
+    const href = 'tel:+39' + cfg.contactPhone.replace(/\D/g, '');
+    document.querySelectorAll('a[href^="tel:"]').forEach(a => { a.href = href; if (/\d{3}/.test(a.textContent)) a.textContent = cfg.contactPhone; });
+  }
+
+  // A) Ritorno da Stripe: verifica lato server che l'acconto sia pagato
+  if (sid) {
+    let v = null;
+    try { const r = await fetch('/api/verify?session_id=' + encodeURIComponent(sid)); v = await r.json(); } catch (e) {}
+    if (v && v.paid) {
+      ok(v.nome);
+      $('sub').innerHTML = 'Acconto ricevuto: il tuo tavolo è <b>confermato</b>. Ti aspettiamo alla Masseria Sacramento!';
+      const total = v.total || pend.total || 0;
+      showTicket({ ...v, total, balance: Math.max(0, total - v.deposit) }, 'Acconto versato');
+      const doneKey = 'ms_done_' + sid;
+      let done = false; try { done = localStorage.getItem(doneKey) === '1'; } catch (e) {}
+      if (v.bid && !done) {
+        try {
+          await MS.updateBooking(v.bid, { payment: 'paid', depositPaid: v.deposit, paidAt: new Date().toISOString(), stripeSession: sid });
+          localStorage.setItem(doneKey, '1');
+          localStorage.removeItem('ms_pending');
+        } catch (e) { console.warn('Aggiornamento prenotazione non riuscito:', e); }
+        if (window.fbq) window.fbq('track', 'Purchase', { value: v.deposit / 100, currency: 'EUR' });
+      }
+    } else {
+      $('check').className = 'check check--err'; $('check').textContent = '!';
+      $('title').textContent = 'Pagamento non completato';
+      $('sub').textContent = "Non risulta il pagamento dell'acconto. Puoi riprovare dalla pagina di prenotazione oppure chiamarci.";
+    }
+    return;
+  }
+
+  // B) Prenotazione senza pagamento online: acconto da versare
+  if (unpaid && pend.bid) {
+    ok(pend.nome);
+    $('sub').textContent = "La tua richiesta è registrata. Ti contatteremo per l'acconto, che puoi versare anche direttamente in masseria.";
+    $('badge').innerHTML = '<span class="badge-due">Acconto da versare</span>';
+    showTicket({ ...pend, eventId: pend.day, deposit: pend.deposit }, 'Acconto da versare');
+    try { localStorage.removeItem('ms_pending'); } catch (e) {}
+    return;
+  }
+
+  // C) Ritorno da Payment Link o pagina aperta direttamente
+  if (pend.bid) {
+    ok(pend.nome);
+    $('sub').textContent = "Abbiamo ricevuto la tua prenotazione. Lo staff verificherà l'acconto e la confermerà.";
+    showTicket({ ...pend, eventId: pend.day }, 'Acconto');
+  } else {
+    $('check').className = 'check'; $('check').textContent = '🎄';
+    $('title').textContent = 'Buone feste!';
+    $('sub').textContent = 'Per verificare una prenotazione chiama la masseria.';
   }
 })();
 </script>
