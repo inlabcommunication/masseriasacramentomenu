@@ -15,7 +15,6 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const ICONS = { natale: '🎄', silvestro: '🥂', capodanno: '🎆', stefano: '🍷' };
 const icon = ev => ICONS[ev.key] || '✨';
 // Foto per ogni festa (cartella assets/img)
-const IMGS = { natale: '/assets/img/natale.jpg', silvestro: '/assets/img/silvestro.jpg', capodanno: '/assets/img/capodanno.jpg', stefano: '/assets/img/g2.jpg', altro: '/assets/img/g1.jpg' };
 const dayNum = ev => (String(ev.label || '').match(/\d+/) || [''])[0];
 const telHref = p => 'tel:+39' + String(p || '').replace(/\D/g, '');
 
@@ -135,11 +134,8 @@ function renderEvents() {
     const leftTxt = left === undefined ? '' : full ? 'Posti esauriti' : left <= 30 ? `Ultimi ${left} posti` : '';
     const month = String(ev.label || '').replace(/^\s*\d+\s*/, '');
     return `<article class="ev">
-      <div class="ev__img">
-        <img src="${IMGS[ev.key] || IMGS.natale}" alt="" loading="lazy" width="800" height="1200">
-        <div class="ev__date"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(month)}</span></div>
-      </div>
       <div class="ev__body">
+        <div class="ev__date"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(month)}</span></div>
         <h3>${esc(ev.title)}</h3>
         <div class="ev__sub">${esc(ev.sub)}</div>
         <div class="ev__prices">
