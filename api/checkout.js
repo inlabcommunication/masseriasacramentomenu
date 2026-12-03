@@ -1,73 +1,49 @@
-/* Crea la sessione Stripe Checkout per l'ACCONTO.
-   L'importo lo calcola il server dalla configurazione della festa:
-   il browser invia solo quale festa e quante persone. */
-const Stripe = require('stripe');
-const { loadConfig, toInt } = require('./_config');
-
-const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+/* Crea il pagamento Stripe dell'acconto di una prenotazione.
+   L'importo viene letto dalla prenotazione salvata, non dal browser. */
+const { getBooking, updateBooking, siteUrl, readBody, ID_RE } = require('./_fs');
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Metodo non consentito' });
-  if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Pagamento online non configurato' });
-
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const adults = toInt(body.adults, 0, 50);
-  const kids = toInt(body.kids, 0, 50);
-  const kidsFree = toInt(body.kidsFree, 0, 50);
-  const bid = clip(body.bid, 80);
-  if (adults < 1) return res.status(400).json({ error: 'Serve almeno un adulto' });
-  if (!bid) return res.status(400).json({ error: 'Prenotazione mancante' });
-
-  let cfg;
-  try { cfg = await loadConfig(); }
-  catch (e) { console.error(e); return res.status(503).json({ error: 'Configurazione non disponibile, riprova tra poco' }); }
-
-  const ev = (cfg.events || []).find(e => e && e.id === body.eventId);
-  if (!ev) return res.status(400).json({ error: 'Festa non trovata' });
-
-  const depA = toInt(ev.depositAdult, 0, 100000);
-  const depC = toInt(ev.depositChild, 0, 100000);
-  const total = adults * toInt(ev.priceAdult, 0, 1000000) + kids * toInt(ev.priceChild, 0, 1000000);
-
-  const lineItems = [];
-  if (depA > 0) lineItems.push({
-    quantity: adults,
-    price_data: { currency: 'eur', unit_amount: depA, product_data: { name: `Acconto adulto · ${clip(ev.title, 80)}` } },
-  });
-  if (kids > 0 && depC > 0) lineItems.push({
-    quantity: kids,
-    price_data: { currency: 'eur', unit_amount: depC, product_data: { name: `Acconto bambino · ${clip(ev.title, 80)}` } },
-  });
-  if (!lineItems.length) return res.status(400).json({ error: 'Nessun acconto da pagare per questa festa' });
-
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  const origin = `https://${host}`;
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'method' }); }
+  if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'not_configured' });
 
   try {
-    const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+    const { id } = await readBody(req);
+    if (!ID_RE.test(String(id || ''))) return res.status(400).json({ error: 'bad_id' });
+    const b = await getBooking(id);
+    if (!b) return res.status(404).json({ error: 'not_found' });
+    if (b.status === 'pagato' || b.status === 'saldato') return res.status(409).json({ error: 'already_paid' });
+    if (b.status !== 'da_pagare') return res.status(409).json({ error: 'not_payable', message: 'Questa prenotazione non è più attiva. Chiama la masseria.' });
+
+    const amount = Math.round(Number(b.deposit));
+    if (!Number.isFinite(amount) || amount < 50 || amount > 1000000) return res.status(400).json({ error: 'bad_amount', message: 'Importo dell\'acconto non valido. Chiama la masseria.' });
+
+    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+    const base = siteUrl(req);
+    const persone = (Number(b.adults) || 0) + (Number(b.kids) || 0);
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      line_items: lineItems,
-      success_url: `${origin}/grazie?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/#prenota`,
-      client_reference_id: bid,
       locale: 'it',
-      metadata: {
-        bid,
-        eventId: clip(ev.id, 40),
-        eventTitle: clip(ev.title, 100),
-        nome: clip(body.nome, 60),
-        cognome: clip(body.cognome, 60),
-        tel: clip(body.tel, 30),
-        adults: String(adults),
-        kids: String(kids),
-        kidsFree: String(kidsFree),
-        total: String(total),
-      },
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: 'eur',
+          unit_amount: amount,
+          product_data: {
+            name: `Acconto · ${b.eventTitle || 'Festa in masseria'}`,
+            description: `${b.nome || ''} · ${persone} ${persone === 1 ? 'persona' : 'persone'} · Masseria Sacramento`.slice(0, 300),
+          },
+        },
+      }],
+      client_reference_id: id,
+      metadata: { bookingId: id, eventId: String(b.eventId || '') },
+      payment_intent_data: { metadata: { bookingId: id }, description: `Acconto ${b.eventTitle || ''} - ${b.nome || ''}`.slice(0, 300) },
+      success_url: `${base}/p/${id}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/p/${id}`,
     });
-    res.status(200).json({ url: session.url });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Errore nella creazione del pagamento' });
+    try { await updateBooking(id, { lastSession: session.id }); } catch (e) { console.warn('lastSession', e.message); }
+    return res.status(200).json({ url: session.url });
+  } catch (e) {
+    console.error('checkout', e);
+    return res.status(500).json({ error: 'server' });
   }
 };

@@ -3,237 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Natale e Capodanno in Masseria · Masseria Sacramento — Palagianello</title>
-<meta name="description" content="Pranzo di Natale, cenone di San Silvestro e pranzo di Capodanno alla Masseria Sacramento, Palagianello (TA). Scopri i menù e prenota il tuo tavolo con un piccolo acconto online.">
-<meta property="og:title" content="Natale e Capodanno in Masseria · Masseria Sacramento">
-<meta property="og:description" content="Pranzo di Natale, Cenone di San Silvestro e Pranzo di Capodanno. Menù della tradizione pugliese: prenota online con acconto.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="/assets/img/hero-piatto.jpg">
+<title>Le Feste in Masseria · Masseria Sacramento — Palagianello</title>
+<meta name="description" content="Pranzo di Natale, Cenone di San Silvestro e Pranzo di Capodanno alla Masseria Sacramento, Palagianello (TA). Chiama o scrivici su WhatsApp per prenotare.">
+<meta property="og:title" content="Le Feste in Masseria · Masseria Sacramento">
+<meta property="og:description" content="Pranzo di Natale, Cenone di San Silvestro e Pranzo di Capodanno. Prenota il tuo tavolo.">
 <meta name="theme-color" content="#FAF6EF">
-<link rel="preload" as="image" href="/assets/img/hero.jpg">
-<link rel="stylesheet" href="/assets/css/global.css">
-<link rel="stylesheet" href="/assets/css/landing.css">
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/assets/css/base.css">
+<style>
+  .home { min-height: 100vh; display: flex; flex-direction: column; }
+  .home__top { display: flex; justify-content: center; padding: 1.4rem 1rem .4rem; }
+  .home__top img { height: 72px; width: auto; }
+  .home__main { flex: 1; text-align: center; padding: 2.4rem 1.2rem 3.5rem; display: flex; flex-direction: column; align-items: center; }
+  .home h1 { font-size: clamp(3.2rem, 11vw, 6rem); line-height: .95; margin-top: 1rem; }
+  .home .holly { margin: 1.4rem auto; }
+  .home__lead { max-width: 560px; font-size: 1.08rem; color: var(--text); }
+  .dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 900px; width: 100%; margin: 2.6rem auto 0; }
+  @media (max-width: 720px){ .dates { grid-template-columns: 1fr; max-width: 380px; } }
+  .date { background: #fff; border-radius: 10px; border-top: 4px solid var(--wine); box-shadow: var(--card-shadow); padding: 1.5rem 1rem; }
+  .date b { display: block; font-family: var(--serif); font-size: 3.4rem; line-height: 1; color: var(--wine); }
+  .date span { display: block; font-family: var(--caps); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-top: .3rem; }
+  .date h2 { font-size: 1.6rem; margin-top: .8rem; }
+  .date p { font-size: .88rem; color: var(--muted); }
+  .cta { margin-top: 2.6rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .cta p { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); }
+  .cta__btns { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; }
+  .home__foot { text-align: center; font-size: .86rem; padding: 1.6rem 1rem 1.8rem; color: rgba(239,230,214,.8); }
+  .home__foot b { color: #FBF5E9; }
+</style>
 </head>
-<body class="light">
-
-<!-- ═══ NAVBAR ═══ -->
-<nav class="nav" id="nav">
-  <a href="/" class="lockup" aria-label="Masseria Sacramento">
-    <img src="/assets/logo.png" alt="Masseria Sacramento Agriturismo" class="nav-logo">
-  </a>
-  <div class="nav__links">
-    <a href="#feste">Le feste</a>
-    <a href="#menu">Menù</a>
-    <a href="#acconto">Come prenotare</a>
-  </div>
-  <button class="btn btn--wine nav__cta" data-goto-prenota>Prenota</button>
-</nav>
-
-<!-- ═══ LUCI ═══ -->
-<div class="garland" id="lights" aria-hidden="true"></div>
-
-<!-- ═══ HERO ═══ -->
-<header class="hero">
-  <div class="hero__text">
+<body>
+<div class="home">
+  <header class="home__top"><img src="/assets/logo.png" alt="Masseria Sacramento Agriturismo"></header>
+  <div class="garland" id="lights" aria-hidden="true"></div>
+  <main class="home__main">
     <span class="eyebrow">Natale 2026 · Masseria Sacramento</span>
-    <h1 class="hero__title">Le Feste<br><em>in Masseria</em></h1>
-    <div class="sprig" aria-hidden="true"><svg viewBox="0 0 160 32"><path d="M2 16h44M114 16h44" stroke="currentColor" stroke-width="1"/><g fill="#2F5A40"><path d="M80 17C72 8 60 6 50 10l4 3-7 2 6 3-5 5c11 3 22 1 32-6z"/><path d="M80 17c8-9 20-11 30-7l-4 3 7 2-6 3 5 5c-11 3-22 1-32-6z"/></g><g fill="#B3242D"><circle cx="75.5" cy="18" r="4"/><circle cx="84.5" cy="18" r="4"/><circle cx="80" cy="11.5" r="4"/></g></svg></div>
-    <p class="hero__sub">Il pranzo di Natale, il cenone di San Silvestro e il pranzo di Capodanno, con la cucina della masseria e i sapori della tradizione pugliese. Scegli la tua festa e blocca il tavolo con un piccolo acconto.</p>
-
-    <div class="hero__dates" id="hero-dates">
-      <div class="hdate"><b>25</b><span>Pranzo di Natale</span></div>
-      <div class="hdate"><b>31</b><span>Cenone di San Silvestro</span></div>
-      <div class="hdate"><b>1</b><span>Pranzo di Capodanno</span></div>
+    <h1>Le Feste<br><em>in Masseria</em></h1>
+    <div class="holly" aria-hidden="true"><svg viewBox="0 0 160 32"><path d="M2 16h44M114 16h44" stroke="currentColor" stroke-width="1"/><g fill="#2F5A40"><path d="M80 17C72 8 60 6 50 10l4 3-7 2 6 3-5 5c11 3 22 1 32-6z"/><path d="M80 17c8-9 20-11 30-7l-4 3 7 2-6 3 5 5c-11 3-22 1-32-6z"/></g><g fill="#B3242D"><circle cx="75.5" cy="18" r="4"/><circle cx="84.5" cy="18" r="4"/><circle cx="80" cy="11.5" r="4"/></g></svg></div>
+    <p class="home__lead">Il pranzo di Natale, il cenone di San Silvestro e il pranzo di Capodanno con la cucina della masseria e i sapori della tradizione pugliese.</p>
+    <div class="dates">
+      <div class="date"><b>25</b><span>Dicembre</span><h2>Pranzo di Natale</h2><p>Venerdì · dalle 13:00</p></div>
+      <div class="date"><b>31</b><span>Dicembre</span><h2>Cenone di San Silvestro</h2><p>Giovedì · dalle 20:30</p></div>
+      <div class="date"><b>1</b><span>Gennaio</span><h2>Pranzo di Capodanno</h2><p>Venerdì · dalle 13:00</p></div>
     </div>
-
-    <div class="hero__ctas">
-      <button class="btn btn--wine btn--lg" data-goto-prenota>Prenota il tuo tavolo</button>
-      <a class="btn btn--line btn--lg" href="#menu">Scopri i menù</a>
-    </div>
-    <p class="hero__note" id="seal">Prenoti con <b id="seal-price">20€</b> di acconto a persona</p>
-  </div>
-
-  <div class="hero__media">
-    <div class="baubles" aria-hidden="true"><svg class="bauble b1" viewBox="0 0 40 110" style="height:110px"><line x1="20" y1="0" x2="20" y2="70" stroke="#A8823A" stroke-width="1"/><rect x="15" y="68" width="10" height="7" rx="1.5" fill="#C49A4A"/><circle cx="20" cy="92" r="17" fill="#8C1C24"/><path d="M5 90h30" stroke="#C49A4A" stroke-width="1.5" opacity=".7"/><ellipse cx="13" cy="84" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-35 13 84)"/></svg><svg class="bauble b2" viewBox="0 0 40 170" style="height:170px"><line x1="20" y1="0" x2="20" y2="130" stroke="#A8823A" stroke-width="1"/><rect x="15" y="128" width="10" height="7" rx="1.5" fill="#C49A4A"/><circle cx="20" cy="152" r="17" fill="#1F3A2C"/><path d="M5 150h30" stroke="#C49A4A" stroke-width="1.5" opacity=".7"/><ellipse cx="13" cy="144" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-35 13 144)"/></svg><svg class="bauble b3" viewBox="0 0 40 80" style="height:80px"><line x1="20" y1="0" x2="20" y2="40" stroke="#A8823A" stroke-width="1"/><rect x="15" y="38" width="10" height="7" rx="1.5" fill="#C49A4A"/><circle cx="20" cy="62" r="17" fill="#C49A4A"/><path d="M5 60h30" stroke="#C49A4A" stroke-width="1.5" opacity=".7"/><ellipse cx="13" cy="54" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-35 13 54)"/></svg></div>
-    <img class="hero__img" src="/assets/img/hero.jpg" alt="Ravioli con gamberi e un calice di vino rosso sulla tavola della masseria" width="1100" height="1650">
-    <img class="hero__img2" src="/assets/img/hero-piatto.jpg" alt="Ravioli con speck croccante" width="700" height="1050" loading="lazy">
-  </div>
-</header>
-
-<!-- ═══ LE FESTE ═══ -->
-<section class="section" id="feste">
-  <div class="wrap">
-    <div class="sec-head center">
-      <span class="eyebrow">Le nostre feste</span>
-      <h2>Tre appuntamenti, <em>una sola tavola</em></h2>
-      <p>Il prezzo comprende il menù completo. L'acconto si paga online e viene scalato dal totale.</p>
-    </div>
-    <div class="events" id="events"></div>
-  </div>
-</section>
-
-<!-- ═══ MENÙ ═══ -->
-<section class="section section--pine" id="menu">
-  <div class="snow" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="sec-head center">
-      <span class="eyebrow">I menù delle feste</span>
-      <h2>Cosa porteremo <em>in tavola</em></h2>
-      <p>Piatti preparati in masseria. Allergie o esigenze particolari? Segnalale nelle note della prenotazione.</p>
-    </div>
-    <div class="menu-tabs" id="menu-tabs" role="tablist"></div>
-    <div class="menu-layout">
-      <article class="menu-card" id="menu-card" aria-live="polite"></article>
-    </div>
-    <p class="menu-foot">Il menù può subire piccole variazioni in base alla disponibilità dei prodotti di stagione.</p>
-  </div>
-</section>
-
-<!-- ═══ DALLA CUCINA ═══ -->
-<section class="gallery" aria-label="Dalla nostra cucina">
-  <img src="/assets/img/g1.jpg" alt="Tortelli in salsa" loading="lazy" width="600" height="900">
-  <img src="/assets/img/g2.jpg" alt="Ravioli al pomodoro" loading="lazy" width="600" height="900">
-  <img src="/assets/img/g3.jpg" alt="Fagottino alle erbe" loading="lazy" width="600" height="900">
-  <img src="/assets/img/g4.jpg" alt="Involtino di pesce su crema di zucca" loading="lazy" width="600" height="900">
-  <img src="/assets/img/g5.jpg" alt="Pasta ripiena al pomodoro" loading="lazy" width="600" height="900">
-</section>
-
-<!-- ═══ COME FUNZIONA L'ACCONTO ═══ -->
-<section class="section" id="acconto">
-  <div class="wrap">
-    <div class="sec-head center">
-      <span class="eyebrow">Prenotare è semplice</span>
-      <h2>Come funziona <em>l'acconto</em></h2>
-    </div>
-    <div class="steps">
-      <div class="step"><span class="step__n">1</span><h3>Scegli la festa</h3><p>Natale, San Silvestro o Capodanno: indica quanti siete, adulti e bambini.</p></div>
-      <div class="step"><span class="step__n">2</span><h3>Versa l'acconto</h3><p>Paghi online solo l'acconto, con carta e in modo sicuro. Il tavolo è subito tuo.</p></div>
-      <div class="step"><span class="step__n">3</span><h3>Saldi in masseria</h3><p>Il giorno della festa paghi il resto in struttura: basta il tuo nome.</p></div>
-    </div>
-    <p class="terms" id="terms"></p>
-  </div>
-</section>
-
-<!-- ═══ PRENOTA ═══ -->
-<section class="section section--cream" id="prenota">
-  <div class="wrap">
-    <div class="sec-head center">
-      <span class="eyebrow">Prenota online</span>
-      <h2>Riserva il tuo <em>tavolo</em></h2>
-      <p>Posti limitati per ogni festa. Completa la prenotazione in un minuto.</p>
-    </div>
-
-    <div class="booking">
-      <div class="booking__grid">
-
-        <div class="bcard">
-          <span class="bcard__step">1 · La festa</span>
-          <h3>Quando vieni a trovarci?</h3>
-          <div class="days" id="days"></div>
-
-          <span class="bcard__step">2 · Persone</span>
-          <h3>Quanti siete?</h3>
-
-          <div class="qty">
-            <div class="qty__info"><span class="qty__name">Adulti</span><span class="qty__desc">menù completo · <span class="qty__price" id="q-adult-price">—</span></span></div>
-            <div class="stepper" data-key="adults" data-min="1">
-              <button type="button" data-act="minus" aria-label="Meno adulti">–</button>
-              <span class="stepper__val">2</span>
-              <button type="button" data-act="plus" aria-label="Più adulti">+</button>
-            </div>
-          </div>
-          <div class="qty">
-            <div class="qty__info"><span class="qty__name">Bambini</span><span class="qty__desc"><span id="q-kid-age">dai 4 ai 12 anni</span> · <span class="qty__price" id="q-kid-price">—</span></span></div>
-            <div class="stepper" data-key="kids" data-min="0">
-              <button type="button" data-act="minus" aria-label="Meno bambini">–</button>
-              <span class="stepper__val">0</span>
-              <button type="button" data-act="plus" aria-label="Più bambini">+</button>
-            </div>
-          </div>
-          <div class="qty">
-            <div class="qty__info"><span class="qty__name">Piccolissimi</span><span class="qty__desc"><span id="q-free-age">sotto i 4 anni</span> · <span class="qty__price">Gratis</span></span></div>
-            <div class="stepper" data-key="kidsFree" data-min="0">
-              <button type="button" data-act="minus" aria-label="Meno bambini piccoli">–</button>
-              <span class="stepper__val">0</span>
-              <button type="button" data-act="plus" aria-label="Più bambini piccoli">+</button>
-            </div>
-          </div>
-
-          <span class="bcard__step" style="margin-top:1.8rem;display:block">3 · I tuoi dati</span>
-          <h3>A nome di chi?</h3>
-          <div class="bform">
-            <div class="grid-2">
-              <div class="field"><label for="f-nome">Nome</label><input type="text" id="f-nome" placeholder="Es. Mario" autocomplete="given-name"></div>
-              <div class="field"><label for="f-cognome">Cognome</label><input type="text" id="f-cognome" placeholder="Es. Rossi" autocomplete="family-name"></div>
-            </div>
-            <div class="grid-2">
-              <div class="field"><label for="f-tel">Telefono</label><input type="tel" id="f-tel" placeholder="Es. 328 143 3143" autocomplete="tel"></div>
-              <div class="field"><label for="f-email">Email <span class="opt">(facoltativa)</span></label><input type="email" id="f-email" placeholder="nome@email.it" autocomplete="email"></div>
-            </div>
-            <div class="field"><label for="f-note">Note <span class="opt">(allergie, seggiolone, tavolo con…)</span></label><input type="text" id="f-note" maxlength="300" placeholder="Es. 1 celiaco, 1 seggiolone"></div>
-            <label class="checkrow"><input type="checkbox" id="f-privacy"><span>Acconsento al trattamento dei dati per gestire la prenotazione.</span></label>
-          </div>
-        </div>
-
-        <aside class="summary">
-          <h4>La tua prenotazione</h4>
-          <div class="sum-event" id="sum-event">—</div>
-          <div class="sum-big">
-            <span class="sum-big__people" id="tree-people">2 persone</span>
-            <span class="sum-big__lbl">Acconto da versare ora</span>
-            <span class="sum-big__amt" id="tree-amt">€0</span>
-          </div>
-          <div class="sum-rows" id="sum-rows"></div>
-          <div class="cap-warn hidden" id="cap-warn"></div>
-          <div class="pay-err" id="pay-err" role="alert"></div>
-          <button class="btn btn--wine btn--block btn--lg" id="pay-btn" style="margin-top:1rem">Versa l'acconto e prenota</button>
-          <p class="sum-note" id="sum-note">Pagamento sicuro con Stripe. Il resto lo saldi in masseria il giorno della festa.</p>
-        </aside>
-
+    <div class="cta">
+      <p>Prenota il tuo tavolo</p>
+      <div class="cta__btns">
+        <a class="btn btn--wine btn--lg" href="tel:+393281433143">Chiama 328 143 3143</a>
+        <a class="btn btn--wa btn--lg" href="https://wa.me/393281433143?text=Ciao%2C%20vorrei%20prenotare%20per%20le%20feste%20in%20masseria" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ═══ INFO ═══ -->
-<section class="section info">
-  <div class="wrap info__grid">
-    <img class="info__img" src="/assets/img/sala.jpg" alt="Tavola apparecchiata con un piatto della masseria" loading="lazy" width="900" height="1350">
-    <div>
-      <div class="sec-head">
-        <span class="eyebrow">Buono a sapersi</span>
-        <h2>Info <em>pratiche</em></h2>
-      </div>
-      <div class="info-list">
-        <div class="info-item"><h3>Acconto e saldo</h3><p>Con l'acconto online il tavolo è confermato. Il saldo si paga in masseria il giorno della festa, in contanti o con carta.</p></div>
-        <div class="info-item"><h3>Dove siamo</h3><p id="info-address">C.da Sacramento S.S. 7 — Palagianello (TA)</p>
-          <a class="link" href="https://www.google.com/maps/search/?api=1&query=Masseria+Sacramento+Palagianello" target="_blank" rel="noopener">Apri in mappe →</a></div>
-        <div class="info-item"><h3>Gruppi e informazioni</h3><p>Per gruppi numerosi, menù per intolleranze o domande chiama lo <a href="tel:+393281433143" data-phone>328 143 3143</a>.</p>
-          <a class="link" href="tel:+393281433143" data-phone-btn>Chiama ora →</a></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ FOOTER ═══ -->
-<footer class="foot">
-  <div class="snow" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="foot__main">
-      <a href="/" class="lockup"><img src="/assets/logo.png" alt="Masseria Sacramento Agriturismo" class="foot-logo"></a>
-      <div class="foot__contact">
-        <div class="foot__item"><b>Info e prenotazioni</b><a href="tel:+393281433143" data-phone>328 143 3143</a></div>
-        <div class="foot__item"><b>Indirizzo</b>C.da Sacramento S.S. 7 — Palagianello (TA)</div>
-        <div class="foot__item"><b>Le feste</b>25 e 31 dicembre · 1 gennaio</div>
-      </div>
-    </div>
-    <div class="foot__bottom">
-      <span>© 2026 Masseria Sacramento · Natale e Capodanno in Masseria</span>
-      <a href="/admin">Area staff</a>
-    </div>
-  </div>
-</footer>
-
-<script type="module" src="/assets/js/landing.js"></script>
+  </main>
+  <footer class="home__foot pine-band"><div class="snow" id="snow" aria-hidden="true"></div><p><b>Masseria Sacramento</b> · C.da Sacramento S.S. 7 — Palagianello (TA)</p></footer>
+</div>
+<script type="module">
+  import { lights, snow } from '/assets/js/decor.js';
+  lights(document.getElementById('lights'));
+  snow(document.getElementById('snow'), 18);
+</script>
 </body>
 </html>

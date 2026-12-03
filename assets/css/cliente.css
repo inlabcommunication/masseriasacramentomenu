@@ -1,0 +1,77 @@
+/* ═══ Pagina del cliente (link di pagamento) ═══ */
+html, body { overflow-x: hidden; }
+.top { display: flex; justify-content: center; padding: 1.2rem 1rem .4rem; }
+.top__logo { height: 64px; width: auto; }
+.garland { margin-top: -6px; }
+
+.state { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 3rem 1.2rem; }
+.state h1 { font-size: clamp(2.4rem, 8vw, 3.4rem); }
+.state p { color: var(--muted); max-width: 420px; }
+
+/* saluto */
+.hello { position: relative; text-align: center; padding: 2.2rem 1.2rem 1.6rem; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.hello__hi { font-family: var(--serif); font-size: clamp(1.6rem, 5vw, 2rem); color: var(--ink); margin-top: 1.2rem; }
+.hello__hi b { font-weight: 600; color: var(--wine); font-style: italic; }
+.hello__lead { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--muted); }
+.hello__title { font-size: clamp(2.9rem, 11vw, 5.2rem); line-height: .98; margin-top: .3rem; }
+.hello__when { font-family: var(--caps); font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text); margin-top: 1rem; }
+.hello .holly { margin-top: 1.2rem; }
+.baubles { position: absolute; top: -18px; display: flex; gap: 10px; align-items: flex-start; }
+.baubles--l { left: 0; }
+.baubles--r { right: 4%; }
+@media (max-width: 640px){ .hello { padding-top: 3.4rem; } .baubles { top: -14px; gap: 6px; } .baubles .bauble { width: 24px; height: auto !important; } .baubles--l { left: 4px; } .baubles--r { right: 8px; } }
+
+/* riepilogo */
+.recap-wrap { max-width: 640px; padding-bottom: 3rem; }
+.recap { background: #fff; border-radius: 10px; border-top: 4px solid var(--wine); box-shadow: var(--card-shadow); padding: 1.8rem 1.8rem 2rem; }
+@media (max-width: 560px){ .recap { padding: 1.4rem 1.2rem 1.6rem; } }
+.recap__people { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+.recap__num { font-family: var(--serif); font-weight: 600; font-size: 3.6rem; line-height: 1; color: var(--wine); min-width: 54px; text-align: center; }
+.recap__lbl { font-family: var(--caps); font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.recap__who { font-family: var(--serif); font-size: 1.4rem; color: var(--ink); line-height: 1.2; }
+.recap__rows { padding: 1rem 0 .4rem; }
+.row { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; font-size: .96rem; }
+.row span:last-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.row--tot { border-top: 1px solid var(--line); margin-top: .4rem; padding-top: .7rem; font-size: 1.05rem; }
+.row--tot span:last-child { font-family: var(--serif); font-size: 1.4rem; }
+.recap__note { margin-top: .6rem; font-size: .88rem; color: var(--muted); background: var(--sand); border-radius: 8px; padding: .7rem .9rem; }
+
+.pay { margin-top: 1.2rem; background: var(--sand); border-radius: 10px; padding: 1.5rem 1.3rem 1.3rem; text-align: center; }
+.pay__lbl { font-family: var(--caps); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--wine); }
+.pay__amt { font-family: var(--serif); font-weight: 600; font-size: 3.6rem; line-height: 1.05; color: var(--ink); margin: .2rem 0 .3rem; }
+.pay__rest { font-size: .92rem; color: var(--text); margin-bottom: 1.2rem; }
+.pay__err { margin-top: .9rem; font-size: .9rem; color: #8A2A20; background: #FBEDEA; border: 1px solid rgba(178,58,46,.3); border-radius: 8px; padding: .7rem .9rem; }
+.pay__safe { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: .9rem; font-size: .78rem; color: var(--muted); }
+
+.done { margin-top: 1.2rem; text-align: center; background: #EEF6F0; border: 1px solid rgba(46,125,79,.25); border-radius: 10px; padding: 1.6rem 1.2rem; }
+.done__check { width: 64px; height: 64px; margin: 0 auto .8rem; border-radius: 50%; display: grid; place-content: center; background: var(--ok); color: #fff; font-size: 1.9rem; animation: pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+.done h2 { font-size: 2rem; }
+.done h2 em { color: var(--ok); }
+.done p { margin-top: .4rem; color: var(--text); }
+
+.terms { margin-top: 1.2rem; text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--muted); }
+
+/* menù */
+.menu-band { padding: 4.5rem 0 5rem; }
+.menu-band .wrap { max-width: 680px; }
+.menu-head { text-align: center; margin-bottom: 2.8rem; }
+.menu-head h2 { color: #FBF5E9; font-size: clamp(2.3rem, 7vw, 3.2rem); margin-top: .3rem; }
+.menu-head h2 em { color: var(--gold-lt); }
+.eyebrow--gold { color: var(--gold-lt); }
+
+.again { text-align: center; padding: 3rem 1.2rem 3.4rem; }
+.again p { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); margin-bottom: 1rem; }
+
+.foot { background: var(--pine); color: rgba(239,230,214,.8); text-align: center; font-size: .86rem; padding: 1.6rem 0 1.8rem; }
+.foot b { color: #FBF5E9; }
+.foot a { color: var(--gold-lt); font-weight: 600; }
+.foot p + p { margin-top: .3rem; }
+
+/* barra di pagamento fissa (telefono) */
+.paybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); box-shadow: 0 -8px 30px rgba(40,28,18,.14); transform: translateY(110%); transition: transform .3s; }
+.paybar.show { transform: none; }
+.paybar span { display: block; font-family: var(--caps); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.paybar b { font-family: var(--serif); font-size: 1.7rem; line-height: 1; color: var(--ink); }
+@media (min-width: 761px){ .paybar { display: none; } }

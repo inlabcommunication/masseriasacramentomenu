@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>La tua prenotazione · Masseria Sacramento</title>
+<meta name="description" content="Riepilogo della tua prenotazione per le feste alla Masseria Sacramento.">
+<meta name="theme-color" content="#FAF6EF">
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/cliente.css">
+</head>
+<body>
+
+<header class="top">
+  <img src="/assets/logo.png" alt="Masseria Sacramento Agriturismo" class="top__logo">
+</header>
+<div class="garland" id="lights" aria-hidden="true"></div>
+
+<main id="app">
+  <!-- caricamento -->
+  <section class="state" id="st-loading">
+    <span class="spinner spinner--dark"></span>
+    <p>Sto aprendo la tua prenotazione…</p>
+  </section>
+
+  <!-- link non valido / annullato -->
+  <section class="state hidden" id="st-missing">
+    <h1>Link non <em>valido</em></h1>
+    <p id="missing-txt">Non troviamo questa prenotazione. Controlla il link ricevuto oppure chiamaci.</p>
+    <a class="btn btn--wine" data-phone href="tel:+393281433143">Chiama la masseria</a>
+  </section>
+
+  <!-- prenotazione -->
+  <div class="hidden" id="st-view">
+    <section class="hello">
+      <div class="baubles baubles--l" aria-hidden="true">
+        <svg class="bauble" viewBox="0 0 40 110" style="height:110px"><line x1="20" y1="0" x2="20" y2="70" stroke="#A8823A"/><rect x="15" y="68" width="10" height="7" rx="1.5" fill="#C49A4A"/><circle cx="20" cy="92" r="17" fill="#8C1C24"/><path d="M5 90h30" stroke="#C49A4A" stroke-width="1.5" opacity=".7"/><ellipse cx="13" cy="84" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-35 13 84)"/></svg>
+        <svg class="bauble" viewBox="0 0 40 80" style="height:80px;animation-delay:-1.2s"><line x1="20" y1="0" x2="20" y2="40" stroke="#A8823A"/><rect x="15" y="38" width="10" height="7" rx="1.5" fill="#C49A4A"/><circle cx="20" cy="62" r="17" fill="#C49A4A"/><path d="M5 60h30" stroke="#fff" stroke-width="1.2" opacity=".5"/><ellipse cx="13" cy="54" rx="5" ry="3" fill="#fff" opacity=".4" transform="rotate(-35 13 54)"/></svg>
+      </div>
+      <div class="baubles baubles--r" aria-hidden="true">
+        <svg class="bauble" viewBox="0 0 40 90" style="height:90px;animation-delay:-.6s"><line x1="20" y1="0" x2="20" y2="50" stroke="#A8823A"/><rect x="15" y="48" width="10" height="7" rx="1.5" fill="#C49A4A"/><circle cx="20" cy="72" r="17" fill="#1F3A2C"/><path d="M5 70h30" stroke="#C49A4A" stroke-width="1.5" opacity=".7"/><ellipse cx="13" cy="64" rx="5" ry="3" fill="#fff" opacity=".3" transform="rotate(-35 13 64)"/></svg>
+      </div>
+
+      <span class="eyebrow">Masseria Sacramento</span>
+      <p class="hello__hi">Ciao <b id="v-name">—</b>,</p>
+      <p class="hello__lead" id="v-lead">stai prenotando il</p>
+      <h1 class="hello__title" id="v-title">—</h1>
+      <p class="hello__when" id="v-when">—</p>
+      <div class="holly" aria-hidden="true"><svg viewBox="0 0 160 32"><path d="M2 16h44M114 16h44" stroke="currentColor" stroke-width="1"/><g fill="#2F5A40"><path d="M80 17C72 8 60 6 50 10l4 3-7 2 6 3-5 5c11 3 22 1 32-6z"/><path d="M80 17c8-9 20-11 30-7l-4 3 7 2-6 3 5 5c-11 3-22 1-32-6z"/></g><g fill="#B3242D"><circle cx="75.5" cy="18" r="4"/><circle cx="84.5" cy="18" r="4"/><circle cx="80" cy="11.5" r="4"/></g></svg></div>
+    </section>
+
+    <section class="wrap recap-wrap">
+      <article class="recap" id="recap">
+        <div class="recap__people">
+          <div class="recap__num" id="v-count">—</div>
+          <div>
+            <div class="recap__lbl">Persone</div>
+            <div class="recap__who" id="v-people">—</div>
+          </div>
+        </div>
+        <div class="recap__rows" id="v-rows"></div>
+        <div class="recap__note hidden" id="v-note"></div>
+
+        <!-- da pagare -->
+        <div class="pay" id="pay-box">
+          <div class="pay__lbl">Per confermare versa l'acconto</div>
+          <div class="pay__amt" id="v-deposit">—</div>
+          <p class="pay__rest" id="v-rest">—</p>
+          <button class="btn btn--wine btn--lg btn--block" id="pay-btn">Paga l'acconto</button>
+          <p class="pay__err hidden" id="pay-err" role="alert"></p>
+          <p class="pay__safe"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 7V5a4 4 0 118 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 10-4 0v2z" fill="currentColor"/></svg>Pagamento sicuro con carta tramite Stripe</p>
+        </div>
+
+        <!-- confermata -->
+        <div class="done hidden" id="done-box">
+          <div class="done__check" aria-hidden="true">✓</div>
+          <h2>Prenotazione <em>confermata</em></h2>
+          <p id="v-done">Abbiamo ricevuto il tuo acconto. Ti aspettiamo!</p>
+        </div>
+      </article>
+      <p class="terms" id="v-terms"></p>
+    </section>
+
+    <section class="pine-band menu-band">
+      <div class="snow" id="snow" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="menu-head">
+          <span class="eyebrow eyebrow--gold">Cosa porteremo in tavola</span>
+          <h2>Il tuo <em>menù</em></h2>
+        </div>
+        <article class="menu-card" id="v-menu"></article>
+      </div>
+    </section>
+
+    <section class="wrap again hidden" id="again">
+      <p>Tutto chiaro? Conferma il tuo tavolo.</p>
+      <button class="btn btn--wine btn--lg" data-pay>Paga l'acconto</button>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Masseria Sacramento</b> · <span id="f-address">C.da Sacramento S.S. 7 — Palagianello (TA)</span></p>
+    <p>Per modifiche o informazioni: <a data-phone href="tel:+393281433143" id="f-phone">328 143 3143</a></p>
+  </div>
+</footer>
+
+<!-- barra di pagamento su telefono -->
+<div class="paybar hidden" id="paybar">
+  <div><span>Acconto</span><b id="pb-amt">—</b></div>
+  <button class="btn btn--wine" data-pay>Paga ora</button>
+</div>
+
+<script type="module" src="/assets/js/cliente.js"></script>
+</body>
+</html>

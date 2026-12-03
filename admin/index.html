@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Area staff · Le Feste in Masseria</title>
+<meta name="theme-color" content="#1F3A2C">
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="adm">
+
+<!-- ═══ ACCESSO ═══ -->
+<section class="login" id="login">
+  <form class="login__card" id="login-form" autocomplete="off">
+    <img src="/assets/logo.png" alt="Masseria Sacramento" class="login__logo">
+    <span class="eyebrow">Le Feste in Masseria</span>
+    <h1>Area <em>staff</em></h1>
+    <div class="field">
+      <label for="pw">Password</label>
+      <input type="password" id="pw" autocomplete="current-password" required autofocus>
+    </div>
+    <p class="msg msg--err hidden" id="login-err"></p>
+    <button class="btn btn--wine btn--block" type="submit" id="login-btn">Entra</button>
+  </form>
+</section>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="hidden" id="dash">
+  <header class="bar pine-band">
+    <div class="bar__in">
+      <div class="bar__brand"><img src="/assets/logo.png" alt="" class="bar__logo"><span>Le Feste in Masseria <small>Area staff</small></span></div>
+      <button class="btn btn--sm bar__out" id="logout">Esci</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="nuovo" role="tab">＋ Nuovo link</button>
+      <button class="tab" data-tab="lista" role="tab">Prenotazioni <span class="tab__n" id="tab-n"></span></button>
+      <button class="tab" data-tab="feste" role="tab">Feste e menù</button>
+      <button class="tab" data-tab="impost" role="tab">Impostazioni</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- ── NUOVO LINK ── -->
+    <section class="pane" id="pane-nuovo">
+      <div class="new-grid" id="new-form-wrap">
+        <form class="panel" id="new-form" novalidate>
+          <div class="panel__head">
+            <h2 id="form-title">Crea un <em>link di pagamento</em></h2>
+            <p id="form-sub">Compila i dati: il cliente riceverà una pagina con il riepilogo, il menù e il pulsante per pagare l'acconto.</p>
+          </div>
+
+          <div class="step"><span class="step__n">1</span><h3>La festa</h3></div>
+          <div class="evpick" id="evpick"></div>
+
+          <div class="step"><span class="step__n">2</span><h3>Il cliente</h3></div>
+          <div class="grid2">
+            <div class="field"><label for="f-nome">Nome e cognome</label><input id="f-nome" required placeholder="Es. Mario Rossi" autocomplete="off"></div>
+            <div class="field"><label for="f-tel">Telefono (per WhatsApp)</label><input id="f-tel" type="tel" inputmode="tel" placeholder="Es. 333 123 4567" autocomplete="off"></div>
+          </div>
+
+          <div class="step"><span class="step__n">3</span><h3>Persone</h3></div>
+          <div class="qtys">
+            <div class="qty"><div><b>Adulti</b><small id="q-adult-p">—</small></div>
+              <div class="stepper" data-k="adults"><button type="button" data-d="-1" aria-label="Meno adulti">−</button><input id="f-adults" type="number" min="0" max="200" value="2" inputmode="numeric" aria-label="Adulti"><button type="button" data-d="1" aria-label="Più adulti">+</button></div></div>
+            <div class="qty"><div><b id="q-kid-lbl">Menù baby</b><small id="q-kid-p">—</small></div>
+              <div class="stepper" data-k="kids"><button type="button" data-d="-1" aria-label="Meno bambini">−</button><input id="f-kids" type="number" min="0" max="200" value="0" inputmode="numeric" aria-label="Menù baby"><button type="button" data-d="1" aria-label="Più bambini">+</button></div></div>
+          </div>
+
+          <div class="step"><span class="step__n">4</span><h3>Acconto da chiedere</h3></div>
+          <div class="dep">
+            <div class="field dep__field"><label for="f-dep">Acconto (€)</label><input id="f-dep" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            <div class="dep__info"><span id="dep-calc">—</span><button type="button" class="link-btn hidden" id="dep-reset">Usa l'acconto calcolato</button></div>
+          </div>
+
+          <div class="grid2">
+            <div class="field"><label for="f-note-c">Nota per il cliente <span class="opt">(la vede nel link)</span></label><textarea id="f-note-c" rows="2" placeholder="Es. Tavolo vicino al camino, 1 seggiolone"></textarea></div>
+            <div class="field"><label for="f-note-i">Note interne <span class="opt">(solo staff)</span></label><textarea id="f-note-i" rows="2" placeholder="Es. 1 celiaco, cliente abituale"></textarea></div>
+          </div>
+
+          <p class="msg msg--warn hidden" id="cap-warn"></p>
+          <p class="msg msg--err hidden" id="form-err"></p>
+          <div class="form-actions">
+            <button type="button" class="btn btn--line hidden" id="edit-cancel">Annulla modifica</button>
+            <button class="btn btn--wine btn--lg" type="submit" id="create-btn">Crea link di pagamento</button>
+          </div>
+        </form>
+
+        <aside class="preview">
+          <div class="preview__card">
+            <span class="eyebrow">Il cliente vedrà</span>
+            <p class="preview__hi">Ciao <b id="p-name">…</b>, stai prenotando il</p>
+            <h3 id="p-title">—</h3>
+            <p class="preview__when" id="p-when">—</p>
+            <div class="preview__rows" id="p-rows"></div>
+            <div class="preview__dep"><span>Per confermare versa l'acconto</span><b id="p-dep">—</b><small id="p-rest">—</small></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- link creato -->
+      <div class="panel created hidden" id="created">
+        <div class="created__check" aria-hidden="true">✓</div>
+        <span class="eyebrow">Link pronto</span>
+        <h2 id="c-title">Link per <em>—</em></h2>
+        <p class="created__sum" id="c-sum">—</p>
+        <div class="linkbox"><input id="c-link" readonly aria-label="Link di pagamento"><button class="btn btn--pine btn--sm" id="c-copy">Copia</button></div>
+        <div class="created__actions">
+          <a class="btn btn--wa" id="c-wa" target="_blank" rel="noopener">Invia su WhatsApp</a>
+          <a class="btn btn--line" id="c-open" target="_blank" rel="noopener">Apri la pagina del cliente</a>
+        </div>
+        <button class="btn btn--wine" id="c-new">＋ Crea un altro link</button>
+      </div>
+    </section>
+
+    <!-- ── PRENOTAZIONI ── -->
+    <section class="pane hidden" id="pane-lista">
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <select id="flt-ev" aria-label="Festa"><option value="">Tutte le feste</option></select>
+        <select id="flt-st" aria-label="Stato">
+          <option value="">Tutti gli stati</option>
+          <option value="da_pagare">In attesa di pagamento</option>
+          <option value="pagato">Acconto pagato</option>
+          <option value="saldato">Saldato</option>
+          <option value="annullato">Annullato</option>
+        </select>
+        <input type="search" id="flt-q" placeholder="Cerca nome o telefono" aria-label="Cerca">
+        <span class="toolbar__sp"></span>
+        <button class="btn btn--line btn--sm" id="btn-refresh">Aggiorna</button>
+        <button class="btn btn--line btn--sm" id="btn-csv">Esporta CSV</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <!-- ── FESTE E MENÙ ── -->
+    <section class="pane hidden" id="pane-feste">
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Feste e <em>menù</em></h2>
+          <p>Prezzi e acconti valgono per i <b>nuovi</b> link: quelli già inviati restano con l'importo con cui sono stati creati. Il menù invece si aggiorna anche nei link già inviati.</p>
+          <p class="help">Come scrivere il menù: <code># Primi</code> per il titolo di una portata, una riga per ogni piatto, <code>&gt; testo</code> per una nota in fondo.</p>
+        </div>
+        <div id="ev-editor"></div>
+        <p class="msg hidden" id="ev-msg"></p>
+        <div class="form-actions"><button class="btn btn--wine" id="ev-save">Salva feste e menù</button></div>
+      </div>
+    </section>
+
+    <!-- ── IMPOSTAZIONI ── -->
+    <section class="pane hidden" id="pane-impost">
+      <div class="panel">
+        <div class="panel__head"><h2><em>Impostazioni</em></h2></div>
+        <div class="grid2">
+          <div class="field"><label for="s-phone">Telefono della masseria</label><input id="s-phone"></div>
+          <div class="field"><label for="s-child">Nome del menù per bambini</label><input id="s-child" placeholder="Menù baby"></div>
+        </div>
+        <div class="field" style="margin-top:1rem"><label for="s-address">Indirizzo</label><input id="s-address"></div>
+        <div class="field" style="margin-top:1rem"><label for="s-terms">Condizioni dell'acconto (le vede il cliente)</label><textarea id="s-terms" rows="3"></textarea></div>
+        <p class="msg hidden" id="s-msg"></p>
+        <div class="form-actions"><button class="btn btn--wine" id="s-save">Salva impostazioni</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h2>Cambia <em>password</em></h2></div>
+        <div class="grid2">
+          <div class="field"><label for="pw1">Nuova password</label><input id="pw1" type="password" autocomplete="new-password" minlength="8"></div>
+          <div class="field"><label for="pw2">Ripeti la password</label><input id="pw2" type="password" autocomplete="new-password" minlength="8"></div>
+        </div>
+        <p class="msg hidden" id="pw-msg"></p>
+        <div class="form-actions"><button class="btn btn--pine" id="pw-save">Cambia password</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/assets/js/admin.js"></script>
+</body>
+</html>
