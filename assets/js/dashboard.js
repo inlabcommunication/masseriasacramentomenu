@@ -324,7 +324,7 @@ function loadSettings() {
   renderEventsEditor();
 }
 
-const KEYS = [['natale', '🎄 Natale'], ['stefano', '🍷 Santo Stefano'], ['capodanno', '🥂 Capodanno'], ['altro', '✨ Altro']];
+const KEYS = [['natale', '🎄 Natale'], ['silvestro', '🥂 San Silvestro'], ['capodanno', '🎆 Capodanno'], ['stefano', '🍷 Santo Stefano'], ['altro', '✨ Altro']];
 function renderEventsEditor() {
   $('events-list').innerHTML = EDIT_EVENTS.map((e, i) => `
     <div class="ev-edit" data-idx="${i}">

@@ -12,7 +12,7 @@ let remaining = {};   // posti residui per festa: { eventId: n }
 const $ = id => document.getElementById(id);
 const eur = c => '€ ' + ((Number(c) || 0) / 100).toFixed(2).replace('.', ',').replace(',00', '');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ICONS = { natale: '🎄', stefano: '🍷', capodanno: '🥂' };
+const ICONS = { natale: '🎄', silvestro: '🥂', capodanno: '🎆', stefano: '🍷' };
 const icon = ev => ICONS[ev.key] || '✨';
 const dayNum = ev => (String(ev.label || '').match(/\d+/) || [''])[0];
 const telHref = p => 'tel:+39' + String(p || '').replace(/\D/g, '');
@@ -116,7 +116,7 @@ function renderHero() {
   const evs = MS.events();
   if (evs.length) {
     $('hero-dates').innerHTML = evs.map(ev =>
-      `<div class="hdate${ev.key === 'capodanno' ? ' hdate--red' : ''}"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(ev.title)}</span></div>`).join('');
+      `<div class="hdate${ev.key === 'silvestro' ? ' hdate--red' : ''}"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(ev.title)}</span></div>`).join('');
   }
   const deps = evs.map(e => Number(e.depositAdult) || 0).filter(Boolean);
   if (deps.length) {

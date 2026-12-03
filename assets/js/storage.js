@@ -45,21 +45,7 @@ Cartellate al vincotto
 Panettone artigianale con crema al mascarpone
 > Acqua, vino della casa, caffè e spumante inclusi`;
 
-const MENU_SANTO_STEFANO = `# Antipasti
-Tagliere di salumi e caciocavallo
-Frittelle di verdure di stagione
-Mozzarella fresca e capocollo di Martina Franca
-# Primi
-Cavatelli con funghi cardoncelli e salsiccia
-Risotto alla zucca e provola affumicata
-# Secondo
-Grigliata mista di carne alla brace
-Patate al forno e verdure grigliate
-# Dolce
-Tiramisù della casa
-> Acqua, vino della casa e caffè inclusi`;
-
-const MENU_CAPODANNO = `# Aperitivo di benvenuto
+const MENU_SAN_SILVESTRO = `# Aperitivo di benvenuto
 Bollicine e stuzzichini caldi
 # Antipasti
 Insalata di mare tiepida
@@ -78,14 +64,28 @@ Panettone, pandoro e spumante per il brindisi
 > Musica dal vivo e DJ set fino a tardi
 > Acqua, vino e bollicine inclusi`;
 
+const MENU_CAPODANNO = `# Antipasti
+Tagliere di salumi e caciocavallo
+Frittelle di verdure di stagione
+Mozzarella fresca e capocollo di Martina Franca
+# Primi
+Cavatelli con funghi cardoncelli e salsiccia
+Lasagnetta bianca alla zucca e provola
+# Secondo
+Arrosto misto di carne alla brace
+Patate al forno e verdure grigliate
+# Dolce
+Tiramisù della casa e frutta secca
+> Acqua, vino della casa, caffè e brindisi di buon anno inclusi`;
+
 /* Prezzi e acconti in CENTESIMI. Valori di esempio: si cambiano in dashboard. */
 const DEFAULT_EVENTS = [
   { id: '2026-12-25', key: 'natale',     title: 'Pranzo di Natale',       label: '25 DICEMBRE', sub: 'Venerdì · pranzo dalle 13:00',
     priceAdult: 6000, priceChild: 3000, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_NATALE },
-  { id: '2026-12-26', key: 'stefano',    title: 'Pranzo di Santo Stefano', label: '26 DICEMBRE', sub: 'Sabato · pranzo dalle 13:00',
-    priceAdult: 5000, priceChild: 2500, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_SANTO_STEFANO },
-  { id: '2026-12-31', key: 'capodanno',  title: 'Cenone di Capodanno',    label: '31 DICEMBRE', sub: 'Giovedì · cena dalle 20:30',
-    priceAdult: 9000, priceChild: 4000, depositAdult: 3000, depositChild: 1500, capacity: 200, menu: MENU_CAPODANNO },
+  { id: '2026-12-31', key: 'silvestro',  title: 'Cenone di San Silvestro', label: '31 DICEMBRE', sub: 'Giovedì · cena dalle 20:30',
+    priceAdult: 9000, priceChild: 4000, depositAdult: 3000, depositChild: 1500, capacity: 200, menu: MENU_SAN_SILVESTRO },
+  { id: '2027-01-01', key: 'capodanno',  title: 'Pranzo di Capodanno',     label: '1 GENNAIO',   sub: 'Venerdì · pranzo dalle 13:00',
+    priceAdult: 6000, priceChild: 3000, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_CAPODANNO },
 ];
 
 // SHA-256 di "sacramento2026" (password predefinita: cambiala dalla dashboard)

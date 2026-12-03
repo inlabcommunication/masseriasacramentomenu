@@ -3,8 +3,8 @@
 Sito con prenotazione **con acconto online** per:
 
 - **Pranzo di Natale** (25 dicembre)
-- **Pranzo di Santo Stefano** (26 dicembre)
-- **Cenone di Capodanno** (31 dicembre)
+- **Cenone di San Silvestro** (31 dicembre)
+- **Pranzo di Capodanno** (1 gennaio 2027)
 
 Il cliente sceglie la festa e il numero di persone, vede il menù e paga **solo l'acconto**.
 Il resto lo salda in masseria il giorno della festa. Lo staff gestisce tutto dalla dashboard.
