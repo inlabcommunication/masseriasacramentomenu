@@ -5,7 +5,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/p/:id", "destination": "/p.html" }
+    { "source": "/p/:id", "destination": "/p" }
   ],
   "headers": [
     {
