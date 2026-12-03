@@ -1,6 +1,6 @@
 /* Accesso a Firestore tramite API REST (stesso progetto Firebase della masseria). */
-export const PROJECT = 'festa-della-birra-sacramento';
-export const API_KEY = 'AIzaSyCMnr5Ptx1a41R2sGH73lI3EtrUN41lmU8';
+export const PROJECT = 'sacramentoanticipo';
+export const API_KEY = 'AIzaSyAc-oJiytRLlp2DjY5YhRNR-YFpsOdQ3Yc';
 export const CONFIG_PATH = 'config/natale2026';   // feste, menù, prezzi, password
 export const COLL = 'feste2026';                  // prenotazioni create dalla dashboard
 

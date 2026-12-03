@@ -33,12 +33,11 @@ assets/js/decor.js    Luci e neve
 assets/css/           base.css (colori e decorazioni), admin.css, cliente.css
 ```
 
-Dati su Firestore (progetto `festa-della-birra-sacramento`):
+Dati su Firestore (progetto `sacramentoanticipo`, regole in `firestore.rules`):
 
 - `config/natale2026`: feste, prezzi, acconti, capienze, menù, telefono, password (hash).
 - `feste2026/<codice>`: una prenotazione per ogni link. Il codice è casuale (22 caratteri).
 
-Le vecchie prenotazioni della Festa della Birra (`bookings`) non vengono toccate.
 
 ## Stati di una prenotazione
 
@@ -75,8 +74,9 @@ Apri `http://localhost:8080/admin/`. La pagina del cliente in locale si apre con
 
 ## Sicurezza: da sapere
 
-- **Regole Firestore aperte** (`allow read, write: if true`): chi conosce il progetto può leggere
-  e modificare prenotazioni e configurazione. Passo consigliato: Firebase Authentication per lo
+- **Regole Firestore** (`firestore.rules`, da incollare in Firebase → Firestore → Regole): aperte solo
+  sulla configurazione e sulle prenotazioni, tutto il resto è chiuso. Chi conosce il progetto può però
+  leggere e modificare prenotazioni e configurazione. Passo consigliato: Firebase Authentication per lo
   staff e regole chiuse (le prenotazioni si leggerebbero solo tramite il server).
 - **Password staff** salvata come hash, ma il controllo avviene nel browser.
 - Le pagine `/p/…` e `/admin` non vengono indicizzate dai motori di ricerca.

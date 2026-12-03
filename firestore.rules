@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Configurazione delle feste: prezzi, acconti, menù, telefono, password (in hash)
+    match /config/natale2026 {
+      allow read, write: if true;
+    }
+
+    // Prenotazioni create dalla dashboard (una per ogni link di pagamento)
+    match /feste2026/{id} {
+      allow read, delete: if true;
+      allow create, update: if request.resource.data.keys().hasAll(['eventId', 'nome', 'status', 'deposit'])
+        && request.resource.data.status in ['da_pagare', 'pagato', 'saldato', 'annullato']
+        && request.resource.data.deposit is int;
+    }
+
+    // Tutto il resto è chiuso
+  }
+}

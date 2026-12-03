@@ -1,6 +1,6 @@
 /* Lettura e scrittura delle prenotazioni su Firestore (API REST), lato server. */
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'festa-della-birra-sacramento';
-const API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyCMnr5Ptx1a41R2sGH73lI3EtrUN41lmU8';
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'sacramentoanticipo';
+const API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyAc-oJiytRLlp2DjY5YhRNR-YFpsOdQ3Yc';
 const COLL = 'feste2026'; // deve coincidere con COLL in assets/js/db.js
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
