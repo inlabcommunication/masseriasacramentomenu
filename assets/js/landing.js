@@ -14,7 +14,12 @@ const eur = c => '€ ' + ((Number(c) || 0) / 100).toFixed(2).replace('.', ',').
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ICONS = { natale: '🎄', silvestro: '🥂', capodanno: '🎆', stefano: '🍷' };
 const icon = ev => ICONS[ev.key] || '✨';
-// Foto per ogni festa (cartella assets/img)
+// Simbolo natalizio per ogni festa
+const SYMBOLS = {
+  natale: '<svg viewBox="0 0 32 40"><path d="M16 4l4 6h-2.5l5 7H20l6 8h-4l6 8H4l6-8H6l6-8H9.5l5-7H12z" fill="#1F3A2C"/><rect x="14" y="33" width="4" height="5" fill="#7A5230"/><path d="M16 0l1.2 2.6 2.8.3-2.1 1.9.6 2.8L16 6.2l-2.5 1.4.6-2.8L12 2.9l2.8-.3z" fill="#C49A4A"/><circle cx="12" cy="22" r="1.6" fill="#B3242D"/><circle cx="20" cy="27" r="1.6" fill="#C49A4A"/><circle cx="17" cy="15" r="1.4" fill="#B3242D"/></svg>',
+  silvestro: '<svg viewBox="0 0 32 40"><path d="M16 7c-6 0-9 5-9 11v6l-3 5h24l-3-5v-6c0-6-3-11-9-11z" fill="#C49A4A"/><circle cx="16" cy="32" r="3" fill="#8C1C24"/><path d="M11 5c2-3 8-3 10 0" stroke="#8C1C24" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  capodanno: '<svg viewBox="0 0 40 40"><path d="M20 3l4.9 10 11 1.6-8 7.8 1.9 11L20 28.2 10.2 33.4l1.9-11-8-7.8 11-1.6z" fill="#C49A4A"/></svg>',
+};
 const dayNum = ev => (String(ev.label || '').match(/\d+/) || [''])[0];
 const telHref = p => 'tel:+39' + String(p || '').replace(/\D/g, '');
 
@@ -59,35 +64,35 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 /* ── EFFETTI ── */
 function snow() {
-  const box = $('snow'); if (!box) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const n = window.innerWidth < 600 ? 28 : 55;
-  for (let i = 0; i < n; i++) {
-    const f = document.createElement('span');
-    f.className = 'flake';
-    const s = 2 + Math.random() * 5;
-    f.style.width = f.style.height = s + 'px';
-    f.style.left = Math.random() * 100 + '%';
-    f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
-    f.style.animationDuration = (8 + Math.random() * 10) + 's';
-    f.style.animationDelay = (-Math.random() * 18) + 's';
-    f.style.opacity = 0.4 + Math.random() * 0.6;
-    box.appendChild(f);
-  }
+  document.querySelectorAll('.snow').forEach(box => {
+    const n = window.innerWidth < 600 ? 24 : 50;
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      const s = 2 + Math.random() * 4;
+      f.style.width = f.style.height = s + 'px';
+      f.style.left = Math.random() * 100 + '%';
+      f.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      f.style.animationDuration = (9 + Math.random() * 10) + 's';
+      f.style.animationDelay = (-Math.random() * 18) + 's';
+      box.appendChild(f);
+    }
+  });
 }
 
 function lights() {
   const box = $('lights'); if (!box) return;
-  const cols = ['#F0CC72', '#D23B43', '#7FD1A0', '#FFF9EF', '#6FB6FF'];
+  const cols = ['#D4A93F', '#C42B35', '#2F7A4E', '#E8B84A', '#B3242D', '#3E8E62'];
   const W = 1200, n = 26;
   let bulbs = '', path = `M0,8`;
   for (let i = 0; i <= n; i++) {
     const x = (W / n) * i;
     const y = 8 + Math.sin((i / n) * Math.PI * 6) * 6 + 14;
     path += ` Q${x - W / n / 2},${y + 10} ${x},${y}`;
-    if (i > 0 && i < n) bulbs += `<ellipse class="bulb" cx="${x}" cy="${y + 7}" rx="4.5" ry="7" fill="${cols[i % cols.length]}" style="filter:drop-shadow(0 0 6px ${cols[i % cols.length]})"/>`;
+    if (i > 0 && i < n) bulbs += `<ellipse class="bulb" cx="${x}" cy="${y + 7}" rx="4.5" ry="7" fill="${cols[i % cols.length]}" style="filter:drop-shadow(0 0 5px ${cols[i % cols.length]});animation-delay:${(i % 5) * 0.4}s"/>`;
   }
-  box.innerHTML = `<svg viewBox="0 0 ${W} 60" preserveAspectRatio="none"><path d="${path}" stroke="#2A4A3A" stroke-width="2" fill="none"/>${bulbs}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} 60" preserveAspectRatio="none"><path d="${path}" stroke="#2F4A3A" stroke-width="1.6" fill="none"/>${bulbs}</svg>`;
 }
 
 function bindNav() {
@@ -135,7 +140,7 @@ function renderEvents() {
     const month = String(ev.label || '').replace(/^\s*\d+\s*/, '');
     return `<article class="ev">
       <div class="ev__body">
-        <div class="ev__date"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(month)}</span></div>
+        <div class="ev__date"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(month)}</span><i class="ev__sym" aria-hidden="true">${SYMBOLS[ev.key] || SYMBOLS.capodanno}</i></div>
         <h3>${esc(ev.title)}</h3>
         <div class="ev__sub">${esc(ev.sub)}</div>
         <div class="ev__prices">

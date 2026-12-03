@@ -65,7 +65,7 @@ body.light ::selection { background: var(--wine); color: #fff; }
   font-size: clamp(3.4rem, 8vw, 6.6rem); line-height: .92; margin-top: 1rem; letter-spacing: -.01em;
 }
 .hero__title em { font-style: italic; color: var(--wine); font-weight: 500; }
-.sprig { color: var(--gold); width: 150px; margin: 1.4rem 0 1.2rem; }
+.sprig { color: var(--gold); width: 190px; margin: 1.4rem 0 1.2rem; }
 .sprig svg { width: 100%; height: auto; display: block; }
 .hero__sub { font-size: 1.08rem; line-height: 1.7; color: var(--cream); max-width: 520px; }
 
@@ -163,7 +163,12 @@ body.light ::selection { background: var(--wine); color: #fff; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem; margin-top: 3.2rem; }
 @media (max-width: 860px){ .steps { grid-template-columns: 1fr; gap: 1.6rem; } }
 .step { text-align: center; padding: 0 1rem; }
-.step__n { display: inline-grid; place-content: center; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--wine); }
+.step__n { position: relative; display: inline-grid; place-content: center; width: 58px; height: 58px; margin-top: 14px; border-radius: 50%; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.8rem; color: #fff;
+  background: radial-gradient(circle at 34% 30%, #C73A44, var(--wine) 58%, #5E1218); box-shadow: 0 10px 22px rgba(140,28,36,.25); }
+.step__n::before { content: ''; position: absolute; top: -9px; left: 50%; width: 14px; height: 9px; transform: translateX(-50%); background: var(--gold); border-radius: 2px 2px 0 0; }
+.step__n::after { content: ''; position: absolute; top: -20px; left: 50%; width: 1px; height: 11px; background: var(--gold); }
+.step:nth-child(2) .step__n { background: radial-gradient(circle at 34% 30%, #3E6A50, var(--pine) 58%, #10241A); box-shadow: 0 10px 22px rgba(31,58,44,.25); }
+.step:nth-child(3) .step__n { background: radial-gradient(circle at 34% 30%, #E2C175, var(--gold) 58%, #7A5B22); box-shadow: 0 10px 22px rgba(168,130,58,.3); }
 .step h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.6rem; margin: .9rem 0 .3rem; color: var(--foam); }
 .step p { font-size: .94rem; color: var(--muted); }
 .terms { max-width: 720px; margin: 2.6rem auto 0; text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: var(--cream); }
@@ -246,3 +251,36 @@ body.light ::selection { background: var(--wine); color: #fff; }
   .bcard, .summary { padding: 1.5rem; }
   .hdate b { font-size: 2.1rem; }
 }
+
+
+/* ═══ TOCCHI NATALIZI ═══ */
+/* stelline dorate sul fondo */
+body.light { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23A8823A' opacity='.16'%3E%3Cpath d='M30 20l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z'/%3E%3Cpath d='M120 90l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z'/%3E%3Ccircle cx='80' cy='140' r='1.3'/%3E%3Ccircle cx='140' cy='30' r='1'/%3E%3C/g%3E%3C/svg%3E"); }
+
+/* luci sotto la barra */
+.garland { position: absolute; top: 68px; left: 0; right: 0; height: 44px; pointer-events: none; z-index: 5; }
+.garland svg { width: 100%; height: 100%; display: block; }
+.garland .bulb { animation: twinkle 2.2s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .45; } }
+@media (max-width: 820px){ .garland { top: 58px; height: 34px; } }
+
+/* palline appese accanto alla foto */
+.baubles { position: absolute; left: 3%; top: -10px; display: flex; gap: 14px; align-items: flex-start; z-index: 3; }
+.bauble { width: 40px; transform-origin: 20px 0; animation: swing 4s ease-in-out infinite alternate; filter: drop-shadow(0 8px 10px rgba(40,28,18,.18)); }
+.bauble.b2 { animation-duration: 5s; animation-delay: -1.5s; }
+.bauble.b3 { animation-duration: 3.4s; animation-delay: -.8s; }
+@keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (max-width: 900px){ .baubles { top: 0; left: 1%; gap: 8px; } .bauble { width: 30px; } .bauble.b2 { display: none; } }
+
+/* simbolo sulle schede */
+.ev__sym { margin-left: auto; width: 34px; height: 40px; display: grid; place-items: center; }
+.ev__sym svg { width: 100%; height: 100%; }
+
+/* agrifoglio sul menù */
+.menu-card::after { content: ''; position: absolute; top: -18px; left: 50%; width: 92px; height: 36px; transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='44 0 72 32'%3E%3Cg fill='%232F5A40'%3E%3Cpath d='M80 17C72 8 60 6 50 10l4 3-7 2 6 3-5 5c11 3 22 1 32-6z'/%3E%3Cpath d='M80 17c8-9 20-11 30-7l-4 3 7 2-6 3 5 5c-11 3-22 1-32-6z'/%3E%3C/g%3E%3Cg fill='%23B3242D'%3E%3Ccircle cx='75.5' cy='18' r='4'/%3E%3Ccircle cx='84.5' cy='18' r='4'/%3E%3Ccircle cx='80' cy='11.5' r='4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; }
+
+/* neve e stelle sulle fasce verdi */
+.section--pine, .foot { position: relative; overflow: hidden;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23D9B86A' opacity='.22'%3E%3Cpath d='M40 30l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z'/%3E%3Cpath d='M140 110l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z'/%3E%3Ccircle cx='100' cy='160' r='1.4'/%3E%3Ccircle cx='160' cy='40' r='1.1'/%3E%3C/g%3E%3C/svg%3E"); }
+.section--pine > .wrap, .foot > .wrap { position: relative; z-index: 2; }
