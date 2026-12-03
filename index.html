@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festa della Birra · Masseria Sacramento — 17 e 18 Giugno</title>
+<meta name="description" content="Festa della Birra alla Masseria Sacramento, Palagianello (TA). 17 e 18 giugno dalle 20:30. Birra a volontà, spritz, stand gastronomici, musica. Prenota il tuo posto.">
+<meta property="og:title" content="Festa della Birra · Masseria Sacramento">
+<meta property="og:description" content="Birra a volontà, spritz fino a mezzanotte, stand gastronomici e musica. Ingresso a numero limitato — prenota online.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/assets/css/global.css">
+<link rel="stylesheet" href="/assets/css/landing.css">
+<script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="nav" id="nav">
+  <a href="/" class="lockup" aria-label="Masseria Sacramento">
+    <img src="/assets/logo.png" alt="Masseria Sacramento Agriturismo" class="nav-logo">
+  </a>
+  <button class="btn btn--gold nav__cta" data-goto-prenota>Prenota</button>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero__bg"><div class="bubbles" id="bubbles"></div></div>
+  <div class="hero__inner">
+    <div class="hero__emblem">
+      <img src="/assets/logo.png" alt="Masseria Sacramento" class="hero-logo">
+    </div>
+    <span class="eyebrow hero__kicker">Masseria Sacramento · Palagianello</span>
+    <h1 class="hero__title">Festa<span class="line2">della birra</span></h1>
+
+    <div class="hero__meta">
+      <div class="hero__date" id="hero-date"><b>17</b> e <b>18</b> giugno <span class="hero__dot"></span> dalle 20:30</div>
+      <div class="coaster">
+        <div class="coaster__price">15€</div>
+        <div class="coaster__label">Ticket adulti</div>
+      </div>
+    </div>
+
+    <div class="hero__ctas">
+      <button class="btn btn--gold btn--lg" data-goto-prenota>Prenota il tuo posto</button>
+      <a class="btn btn--ghost btn--lg" href="#cosa">Cosa troverai</a>
+    </div>
+
+  </div>
+  <a href="#cosa" class="scroll-hint" aria-label="Scorri">↓</a>
+</header>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>Birra a volontà</span><span>Spritz fino a mezzanotte</span><span>Stand gastronomici</span><span>Musica e divertimento</span>
+    <span>Birra a volontà</span><span>Spritz fino a mezzanotte</span><span>Stand gastronomici</span><span>Musica e divertimento</span>
+  </div>
+</div>
+
+<!-- ═══ COSA TROVERAI ═══ -->
+<section class="section" id="cosa">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Cosa troverai</span>
+      <h2>Due sere di gusto, <em>birra e musica</em></h2>
+      <p>Stand gastronomici, musica e divertimento per tutta la serata. E fino a mezzanotte birra alla spina e spritz a volontà.</p>
+    </div>
+    <div class="finds">
+      <div class="find"><div class="find__ico">🥪</div><h3>Panini</h3><p>Farciti al momento, ingredienti del territorio.</p></div>
+      <div class="find"><div class="find__ico">🥟</div><h3>Panzerotti</h3><p>Fritti caldi, la specialità pugliese.</p></div>
+      <div class="find"><div class="find__ico">🧀</div><h3>Mozzarelle live</h3><p>Filate davanti a te, freschissime.</p></div>
+      <div class="find"><div class="find__ico">🍫</div><h3>Crepes alla Nutella</h3><p>Il dolce per chiudere la serata.</p></div>
+    </div>
+    <div class="finds-extra"><span class="gold">♪</span> Musica e divertimento per tutta la serata</div>
+  </div>
+</section>
+
+<!-- ═══ TARIFFE ═══ -->
+<section class="section section--malt">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Tariffe d'ingresso</span>
+      <h2>Un ticket, <em>tutto incluso</em></h2>
+      <p>Il ticket adulti comprende entrata, musica e fino a mezzanotte birra a volontà e spritz.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier tier--feature">
+        <div class="tier__flag">Più scelto</div>
+        <h3>Adulto</h3>
+        <div class="tier__age">dai 18 anni</div>
+        <div class="tier__price" id="tier-adult-price">15<small>€</small></div>
+        <div class="tier__includes">
+          <span>🎵 Entrata + musica</span>
+          <span>🍺 Birra a volontà fino a mezzanotte</span>
+          <span>🍊 Spritz fino a mezzanotte</span>
+        </div>
+      </div>
+      <div class="tier">
+        <h3>Bambino</h3>
+        <div class="tier__age">dai 8 ai 18 anni</div>
+        <div class="tier__price" id="tier-child-price">10<small>€</small></div>
+        <div class="tier__note">Comprende una bevanda e un panzerotto o panino.</div>
+      </div>
+      <div class="tier">
+        <h3>Under 8</h3>
+        <div class="tier__age">sotto gli 8 anni</div>
+        <div class="tier__price">Gratis</div>
+        <div class="tier__note">Ingresso gratuito per i più piccoli.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRENOTA ═══ -->
+<section class="section" id="prenota">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Prenota online</span>
+      <h2>Scegli la serata e <em>quante persone</em></h2>
+      <p>Posti a numero limitato. Completa la prenotazione in un minuto e salta la fila.</p>
+    </div>
+
+    <div class="booking">
+      <div class="booking__grid">
+
+        <!-- Colonna scelta -->
+        <div class="bcard">
+          <span class="bcard__step">Passo 1 · Serata</span>
+          <h3>Quando vieni?</h3>
+          <div class="days" id="days"></div>
+
+          <span class="bcard__step">Passo 2 · Persone</span>
+          <h3>Quanti siete?</h3>
+
+          <div class="qty">
+            <div class="qty__info"><span class="qty__name">Adulti</span><span class="qty__desc">dai 18 anni · <span class="qty__price" id="q-adult-price">15€</span></span></div>
+            <div class="stepper" data-key="adults" data-min="1">
+              <button type="button" data-act="minus" aria-label="Meno adulti">–</button>
+              <span class="stepper__val">1</span>
+              <button type="button" data-act="plus" aria-label="Più adulti">+</button>
+            </div>
+          </div>
+
+          <div class="qty">
+            <div class="qty__info"><span class="qty__name">Bambini 8–18</span><span class="qty__desc">bevanda + panzerotto/panino · <span class="qty__price" id="q-kid-price">10€</span></span></div>
+            <div class="stepper" data-key="kids" data-min="0">
+              <button type="button" data-act="minus" aria-label="Meno bambini">–</button>
+              <span class="stepper__val">0</span>
+              <button type="button" data-act="plus" aria-label="Più bambini">+</button>
+            </div>
+          </div>
+
+          <div class="qty">
+            <div class="qty__info"><span class="qty__name">Under 8</span><span class="qty__desc">ingresso gratuito · <span class="qty__price">Gratis</span></span></div>
+            <div class="stepper" data-key="kidsFree" data-min="0">
+              <button type="button" data-act="minus" aria-label="Meno under 8">–</button>
+              <span class="stepper__val">0</span>
+              <button type="button" data-act="plus" aria-label="Più under 8">+</button>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--line);margin:1.4rem 0"></div>
+
+          <span class="bcard__step">Passo 3 · I tuoi dati</span>
+          <h3>A nome di chi?</h3>
+          <div class="bform">
+            <div class="grid-2">
+              <div class="field"><label>Nome</label><input type="text" id="f-nome" placeholder="Es. Mario" autocomplete="given-name"></div>
+              <div class="field"><label>Cognome</label><input type="text" id="f-cognome" placeholder="Es. Rossi" autocomplete="family-name"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Telefono</label><input type="tel" id="f-tel" placeholder="Es. 328 143 3143" autocomplete="tel"></div>
+              <div class="field"><label>Email <span style="text-transform:none;opacity:.6">(facoltativa)</span></label><input type="email" id="f-email" placeholder="nome@email.it" autocomplete="email"></div>
+            </div>
+            <label class="checkrow"><input type="checkbox" id="f-privacy"><span>Acconsento al trattamento dei dati per gestire la prenotazione.</span></label>
+          </div>
+        </div>
+
+        <!-- Colonna riepilogo + pinta -->
+        <aside class="summary">
+          <h4>Il tuo ordine</h4>
+          <div class="pint-wrap">
+            <svg class="pint" viewBox="0 0 80 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="beerGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#F6C141"/>
+                  <stop offset="1" stop-color="#C8861A"/>
+                </linearGradient>
+                <clipPath id="glassClip"><rect x="18" y="18" width="44" height="90" rx="7"/></clipPath>
+              </defs>
+              <g clip-path="url(#glassClip)">
+                <rect id="beer" class="beer" x="18" y="106" width="44" height="0"/>
+                <rect id="foam" class="foam-top" x="18" y="106" width="44" height="11" rx="5" style="opacity:0"/>
+                <circle class="bub" cx="32" cy="100" r="2.2"/>
+                <circle class="bub" cx="46" cy="100" r="2.8"/>
+                <circle class="bub" cx="52" cy="100" r="1.8"/>
+              </g>
+              <rect class="glass" x="18" y="18" width="44" height="90" rx="7"/>
+            </svg>
+            <div class="pint-tot">
+              <span class="pint-tot__people" id="pint-people">1 persona</span>
+              <span class="pint-tot__amt" id="pint-amt">€15</span>
+            </div>
+          </div>
+
+          <div class="sum-rows" id="sum-rows"></div>
+          <div class="sum-row" id="sum-total" style="border-top:1px solid var(--line);margin-top:.6rem;padding-top:.7rem;font-size:1.05rem"></div>
+
+          <div class="cap-warn hidden" id="cap-warn"></div>
+          <div class="pay-err" id="pay-err"></div>
+
+          <button class="btn btn--gold btn--block btn--lg mt-1" id="pay-btn" style="margin-top:1rem">Paga e prenota</button>
+          <p class="sum-note">Pagamento sicuro con Stripe · SSL. Riceverai la conferma con i dati della prenotazione da presentare all'ingresso.</p>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ REGOLE ═══ -->
+<section class="section section--rules">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Da sapere prima di venire</span>
+      <h2>Le <em>regole</em> dell'evento</h2>
+    </div>
+    <div class="rules-grid">
+      <div class="rule-item">
+        <div class="rule-item__ico">🚫</div>
+        <div class="rule-item__txt">
+          <h3>Niente cibo e bevande dall'esterno</h3>
+          <p>Non è possibile introdurre cibo o bevande provenienti dall'esterno della struttura.</p>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-item__ico">👜</div>
+        <div class="rule-item__txt">
+          <h3>Borse di grandi dimensioni non ammesse</h3>
+          <p>Per motivi organizzativi non sono consentite borse o zaini di grandi dimensioni.</p>
+        </div>
+      </div>
+      <div class="rule-item rule-item--gold">
+        <div class="rule-item__ico">🍺</div>
+        <div class="rule-item__txt">
+          <h3>Birra a volontà e spritz fino a mezzanotte</h3>
+          <p>Con il ticket adulti hai diritto a birra alla spina illimitata e spritz per tutta la serata, fino a mezzanotte.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INFO PRATICHE ═══ -->
+<section class="section section--malt">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Buono a sapersi</span>
+      <h2>Info <em>pratiche</em></h2>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>🎟️ Prevendita e ingresso</h3>
+        <p>La prevendita è acquistabile online e in struttura. Sarà possibile acquistare il ticket anche durante la serata, ma al raggiungimento del numero massimo di partecipanti non sarà più possibile accedere all'evento.</p>
+      </div>
+      <div class="info-card">
+        <h3>📍 Dove siamo</h3>
+        <p>C.da Sacramento S.S. 7 — Palagianello (TA)</p>
+        <a class="btn btn--ghost btn--sm mt-1" href="https://www.google.com/maps/search/?api=1&query=Masseria+Sacramento+Palagianello" target="_blank" rel="noopener">Apri in mappe →</a>
+      </div>
+      <div class="info-card">
+        <h3>📞 Info e prenotazioni</h3>
+        <p>Per gruppi numerosi o domande chiama lo <a href="tel:+393281433143" class="gold">328 143 3143</a>.</p>
+        <a class="btn btn--ghost btn--sm mt-1" href="tel:+393281433143">Chiama ora →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__main">
+      <a href="/" class="lockup">
+        <img src="/assets/logo.png" alt="Masseria Sacramento Agriturismo" class="foot-logo">
+      </a>
+      <div class="foot__contact">
+        <div class="foot__item"><b>Info e prenotazioni</b><a href="tel:+393281433143">328 143 3143</a></div>
+        <div class="foot__item"><b>Indirizzo</b>C.da Sacramento S.S. 7 — Palagianello (TA)</div>
+        <div class="foot__item"><b>Evento</b>17 e 18 giugno · dalle 20:30</div>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <span>© 2026 Masseria Sacramento · Festa della Birra</span>
+      <a href="/admin">Area staff</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // bollicine ambient nell'hero
+  (function () {
+    const box = document.getElementById('bubbles');
+    if (!box) return;
+    const n = window.innerWidth < 600 ? 10 : 18;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('span');
+      b.className = 'bubble';
+      const s = 4 + Math.random() * 12;
+      b.style.width = b.style.height = s + 'px';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.animationDuration = (7 + Math.random() * 9) + 's';
+      b.style.animationDelay = (Math.random() * 8) + 's';
+      box.appendChild(b);
+    }
+  })();
+</script>
+<script type="module" src="/assets/js/landing.js"></script>
+</body>
+</html>
