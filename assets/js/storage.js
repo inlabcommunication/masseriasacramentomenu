@@ -30,39 +30,45 @@ const LS = { bookings: 'ms_bookings', cfg: 'ms_cfg_natale' };
    Formato: "# Titolo portata", poi un piatto per riga.
    Le righe che iniziano con ">" sono note (es. bevande incluse).
    Si modificano da Dashboard → Impostazioni → Feste e menù. */
-const MENU_NATALE = `# Antipasti della masseria
-Selezione di salumi e formaggi del territorio
-Burrata pugliese con pomodorini secchi
-Pettole calde
-Polpettine al sugo della nonna
+const MENU_NATALE = `# Antipasti di terra
+Crudo di Parma stagionato 24 mesi
+Burratina croccante
+Capocollo di Martina
+Treccione
+Fagottino di sfoglia con porcini, patate e scamorza affumicata
+# Antipasti di mare
+Ostriche gratinate
+Polpette di polpo su vellutata allo zafferano
+Mousse di baccalà con crostone di pane, fior di cappero e olive disidratate
+Moscardini alla luciana in terracotta
 # Primi
-Orecchiette al ragù di braciole
-Lasagna della tradizione
+Cappelletti di brasciola saltati con bolognese di podolica e cialda di parmigiano al profumo di basilico
+Risotto ai gamberi e salicornia
 # Secondo
-Agnello al forno con patate e lampascioni
-# Dolci
-Cartellate al vincotto
-Panettone artigianale con crema al mascarpone
-> Acqua, vino della casa, caffè e spumante inclusi`;
+Ombrina all'acqua pazza, con patate al forno e insalata
+> Frutta al piatto con dolce, caffè, amari e bevande inclusi`;
 
-const MENU_SAN_SILVESTRO = `# Aperitivo di benvenuto
-Bollicine e stuzzichini caldi
-# Antipasti
-Insalata di mare tiepida
-Crudo e mozzarella di bufala
-Sformatino di verdure con fonduta
+const MENU_SAN_SILVESTRO = `# Antipasti di terra
+Crudo di Parma 24 mesi
+Capocollo di Martina Franca
+Burrata artigianale
+Cestino di sfoglia con porcini, patate e scamorza affumicata
+Involtino di melanzana con speck, rucola e scaglie di grana
+# Antipasti di mare
+Ostrica gratinata al profumo di limone
+Insalata di mare
+Cannolo di pane con baccalà mantecato, fior di cappero e olive disidratate
+Tagliatella di seppia su vellutata di piselli
 # Primi
-Paccheri allo scoglio
-Risotto al radicchio e salsiccia
+Cappelletti di brasciola con ragù alla bolognese e cialda di parmigiano
+Risotto con scampi, scorfano e salicornia
 # Secondo
-Filetto di maiale in crosta con patate al rosmarino
-# Dolce
-Semifreddo al torroncino
-# A mezzanotte
-Cotechino e lenticchie
-Panettone, pandoro e spumante per il brindisi
-> Musica dal vivo e DJ set fino a tardi
-> Acqua, vino e bollicine inclusi`;
+Turbante di branzino con gambero reale e contorno di giardiniera
+# Per concludere
+Cotechino con lenticchie
+Frutta fresca di stagione
+Dolce della casa
+> Frutta al piatto con dolce, caffè, amari e bevande inclusi`;
 
 const MENU_CAPODANNO = `# Antipasti
 Tagliere di salumi e caciocavallo
@@ -81,9 +87,9 @@ Tiramisù della casa e frutta secca
 /* Prezzi e acconti in CENTESIMI. Valori di esempio: si cambiano in dashboard. */
 const DEFAULT_EVENTS = [
   { id: '2026-12-25', key: 'natale',     title: 'Pranzo di Natale',       label: '25 DICEMBRE', sub: 'Venerdì · pranzo dalle 13:00',
-    priceAdult: 6000, priceChild: 3000, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_NATALE },
+    priceAdult: 7500, priceChild: 3500, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_NATALE },
   { id: '2026-12-31', key: 'silvestro',  title: 'Cenone di San Silvestro', label: '31 DICEMBRE', sub: 'Giovedì · cena dalle 20:30',
-    priceAdult: 9000, priceChild: 4000, depositAdult: 3000, depositChild: 1500, capacity: 200, menu: MENU_SAN_SILVESTRO },
+    priceAdult: 10000, priceChild: 4000, depositAdult: 3000, depositChild: 1500, capacity: 200, menu: MENU_SAN_SILVESTRO },
   { id: '2027-01-01', key: 'capodanno',  title: 'Pranzo di Capodanno',     label: '1 GENNAIO',   sub: 'Venerdì · pranzo dalle 13:00',
     priceAdult: 6000, priceChild: 3000, depositAdult: 2000, depositChild: 1000, capacity: 200, menu: MENU_CAPODANNO },
 ];
