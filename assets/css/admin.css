@@ -173,3 +173,14 @@
 
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 200%); visibility: hidden; background: var(--ink); color: #fff; padding: .8rem 1.3rem; border-radius: 99px; font-size: .9rem; z-index: 100; transition: transform .3s; box-shadow: 0 12px 30px rgba(0,0,0,.25); max-width: calc(100% - 2rem); text-align: center; }
 .toast.show { transform: translate(-50%, 0); visibility: visible; }
+
+/* mostra/nascondi password */
+.pwfield { position: relative; }
+.pwfield input { padding-right: 3rem; }
+.eye { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 8px; display: grid; place-content: center; color: var(--muted); }
+.eye:hover { color: var(--wine); }
+.eye:focus-visible { outline: 2px solid rgba(140,28,36,.35); }
+.eye .eye__shut { display: none; }
+.eye[aria-pressed="true"] .eye__open { display: none; }
+.eye[aria-pressed="true"] .eye__shut { display: inline; }
+.pwfield input::-ms-reveal { display: none; }

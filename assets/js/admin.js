@@ -57,6 +57,16 @@ async function copy(text) {
   catch (e) { prompt('Copia il link:', text); }
 }
 
+/* ── occhio: mostra/nascondi password ── */
+document.querySelectorAll('[data-eye]').forEach(btn => btn.addEventListener('click', () => {
+  const input = btn.parentElement.querySelector('input');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.setAttribute('aria-label', show ? 'Nascondi la password' : 'Mostra la password');
+  input.focus();
+}));
+
 /* ── accesso ── */
 init();
 async function init() {
