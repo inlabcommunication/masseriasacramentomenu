@@ -132,10 +132,7 @@ body.light ::selection { background: var(--wine); color: #fff; }
 .menu-tab { font-family: 'Oswald', sans-serif; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; padding: .75rem 1.3rem; border-radius: 999px; border: 1px solid rgba(239,230,214,.35); color: #EFE6D6; }
 .menu-tab:hover { border-color: #D9B86A; color: #D9B86A; }
 .menu-tab.active { background: #FBF5E9; border-color: #FBF5E9; color: var(--pine); font-weight: 600; }
-.menu-layout { display: grid; grid-template-columns: 1fr minmax(0, 640px) 1fr; gap: 2rem; align-items: center; margin-top: 2.4rem; }
-.menu-side { width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
-.menu-side:last-child { margin-top: 5rem; }
-@media (max-width: 1000px){ .menu-layout { grid-template-columns: 1fr; } .menu-side { display: none; } }
+.menu-layout { max-width: 640px; margin: 2.4rem auto 0; }
 
 .menu-card { position: relative; padding: 3.2rem 2.6rem 2.8rem; background: #FBF5E9; color: #2A2219; border-radius: 3px; text-align: center; box-shadow: 0 30px 70px rgba(0,0,0,0.35); }
 .menu-card::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(168,130,58,0.55); pointer-events: none; }
