@@ -14,6 +14,8 @@ const eur = c => '€ ' + ((Number(c) || 0) / 100).toFixed(2).replace('.', ',').
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ICONS = { natale: '🎄', silvestro: '🥂', capodanno: '🎆', stefano: '🍷' };
 const icon = ev => ICONS[ev.key] || '✨';
+// Foto per ogni festa (cartella assets/img)
+const IMGS = { natale: '/assets/img/natale.jpg', silvestro: '/assets/img/silvestro.jpg', capodanno: '/assets/img/capodanno.jpg', stefano: '/assets/img/g2.jpg', altro: '/assets/img/g1.jpg' };
 const dayNum = ev => (String(ev.label || '').match(/\d+/) || [''])[0];
 const telHref = p => 'tel:+39' + String(p || '').replace(/\D/g, '');
 
@@ -131,20 +133,25 @@ function renderEvents() {
     const left = remaining[ev.id];
     const full = left !== undefined && left <= 0;
     const leftTxt = left === undefined ? '' : full ? 'Posti esauriti' : left <= 30 ? `Ultimi ${left} posti` : '';
+    const month = String(ev.label || '').replace(/^\s*\d+\s*/, '');
     return `<article class="ev">
-      <div class="ev__ico">${icon(ev)}</div>
-      <div class="ev__date">${esc(ev.label)}</div>
-      <h3>${esc(ev.title)}</h3>
-      <div class="ev__sub">${esc(ev.sub)}</div>
-      <div class="ev__prices">
-        <div class="ev__p"><b>${eur(ev.priceAdult)}</b><span>Adulti</span></div>
-        <div class="ev__p"><b>${eur(ev.priceChild)}</b><span>Bambini</span></div>
+      <div class="ev__img">
+        <img src="${IMGS[ev.key] || IMGS.natale}" alt="" loading="lazy" width="800" height="1200">
+        <div class="ev__date"><b>${esc(dayNum(ev) || icon(ev))}</b><span>${esc(month)}</span></div>
       </div>
-      <div class="ev__dep">Acconto <b>${eur(ev.depositAdult)}</b> a persona</div>
-      <div class="ev__left">${esc(leftTxt)}</div>
-      <div class="ev__actions">
-        <button class="btn btn--ghost btn--sm" data-menu="${esc(ev.id)}" data-scroll="1">Vedi menù</button>
-        <button class="btn btn--gold btn--sm" data-goto-prenota data-event="${esc(ev.id)}" ${full ? 'disabled' : ''}>Prenota</button>
+      <div class="ev__body">
+        <h3>${esc(ev.title)}</h3>
+        <div class="ev__sub">${esc(ev.sub)}</div>
+        <div class="ev__prices">
+          <div class="ev__p"><b>${eur(ev.priceAdult)}</b><span>Adulti</span></div>
+          <div class="ev__p"><b>${eur(ev.priceChild)}</b><span>Bambini</span></div>
+        </div>
+        <div class="ev__dep">Acconto <b>${eur(ev.depositAdult)}</b> a persona, il resto in masseria</div>
+        <div class="ev__left">${esc(leftTxt)}</div>
+        <div class="ev__actions">
+          <button class="btn btn--line btn--sm" data-menu="${esc(ev.id)}" data-scroll="1">Vedi menù</button>
+          <button class="btn btn--wine btn--sm" data-goto-prenota data-event="${esc(ev.id)}" ${full ? 'disabled' : ''}>Prenota</button>
+        </div>
       </div>
     </article>`;
   }).join('');
