@@ -4,9 +4,11 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/admin", "destination": "/admin/login", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/grazie", "destination": "/grazie.html" },
-    { "source": "/admin", "destination": "/admin/login.html" },
     { "source": "/admin/login", "destination": "/admin/login.html" },
     { "source": "/admin/dashboard", "destination": "/admin/dashboard.html" }
   ],
