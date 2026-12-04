@@ -34,6 +34,8 @@ module.exports = async (req, res) => {
           },
         },
       }],
+      // cliente Stripe vero (non "ospite"): così Stripe gli manda la ricevuta via email
+      customer_creation: 'always',
       client_reference_id: id,
       metadata: { bookingId: id, eventId: String(b.eventId || '') },
       payment_intent_data: { metadata: { bookingId: id }, description: `Acconto ${b.eventTitle || ''} - ${b.nome || ''}`.slice(0, 300) },
