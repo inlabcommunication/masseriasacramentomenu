@@ -168,7 +168,12 @@ function setMode(mode) {
   form.mode = mode === 'sede' ? 'sede' : 'link';
   $('paymode').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === form.mode)));
   $('sede-opts').classList.toggle('hidden', form.mode !== 'sede');
-  if (!editingId) $('create-btn').textContent = form.mode === 'sede' ? 'Salva prenotazione' : 'Crea link di pagamento';
+  if (!editingId) {
+    const sede = form.mode === 'sede';
+    $('create-btn').textContent = sede ? 'Salva prenotazione' : 'Crea link di pagamento';
+    $('form-title').innerHTML = sede ? 'Nuova prenotazione <em>in sede</em>' : 'Crea un <em>link di pagamento</em>';
+    $('form-sub').textContent = sede ? 'Per chi prenota o paga in masseria: nessun link da mandare, la prenotazione va subito nell\'elenco.' : 'Compila i dati: il cliente riceverà una pagina con il riepilogo, il menù e il pulsante per pagare l\'acconto.';
+  }
   updatePreview();
 }
 
@@ -315,6 +320,11 @@ function bindList() {
   ['flt-ev', 'flt-st'].forEach(id => $(id).addEventListener('change', renderList));
   $('flt-q').addEventListener('input', renderList);
   $('btn-refresh').addEventListener('click', () => refresh(true));
+  $('btn-add-sede').addEventListener('click', () => {
+    resetForm(); setMode('sede'); showTab('nuovo');
+    $('created').classList.add('hidden'); $('new-form-wrap').classList.remove('hidden');
+    window.scrollTo(0, 0); $('f-nome').focus({ preventScroll: true });
+  });
   $('btn-csv').addEventListener('click', exportCsv);
   $('btn-del-cancelled').addEventListener('click', deleteCancelled);
   $('flt-ev').innerHTML = '<option value="">Tutte le feste</option>' + cfg.events.map(e => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('');
@@ -371,7 +381,7 @@ function renderList() {
   $('btn-del-cancelled').textContent = `Elimina le annullate (${nCanc})`;
   const list = filtered();
   if (!list.length) {
-    $('list').innerHTML = `<div class="empty">${bookings.length ? (bookings.every(b => b.status === 'annullato') && !$('flt-st').value ? 'Nessuna prenotazione attiva. Le annullate le trovi scegliendo "Tutte, anche annullate" nel filtro.' : 'Nessuna prenotazione con questi filtri.') : 'Ancora nessuna prenotazione. Crea il primo link dalla scheda <b>＋ Nuovo link</b>.'}</div>`;
+    $('list').innerHTML = `<div class="empty">${bookings.length ? (bookings.every(b => b.status === 'annullato') && !$('flt-st').value ? 'Nessuna prenotazione attiva. Le annullate le trovi scegliendo "Tutte, anche annullate" nel filtro.' : 'Nessuna prenotazione con questi filtri.') : 'Ancora nessuna prenotazione. Creala dalla scheda <b>＋ Nuova prenotazione</b> o con <b>＋ Prenotazione in sede</b>.'}</div>`;
     return;
   }
   $('list').innerHTML = list.map(b => {
