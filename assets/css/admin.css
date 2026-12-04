@@ -196,3 +196,16 @@
 .btn--danger:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: #fff; }
 /* sul telefono il menù ⋯ si allinea al bordo destro della scheda, così resta dentro lo schermo */
 @media (max-width: 900px){ .bk__acts { position: relative; } .more { position: static; } .more__menu { left: auto; right: 0; max-width: 100%; } }
+
+/* pagamento: link online oppure in sede */
+.paymode { display: inline-flex; flex-wrap: wrap; gap: .3rem; padding: .3rem; background: var(--sand); border-radius: 99px; margin-bottom: 1rem; }
+.paymode button { font: inherit; font-family: var(--caps); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; border: 0; background: transparent; color: var(--text); padding: .55rem 1rem; border-radius: 99px; cursor: pointer; }
+.paymode button[aria-checked="true"] { background: #fff; color: var(--wine); box-shadow: 0 2px 8px rgba(40,28,18,.12); }
+.paymode.locked button[aria-checked="false"] { display: none; }
+.sede-opts { display: grid; gap: .5rem; margin-bottom: 1.1rem; }
+.sede-opts label { display: flex; gap: .7rem; align-items: flex-start; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.sede-opts label:has(input:checked) { border-color: var(--wine); box-shadow: 0 0 0 1px var(--wine) inset; }
+.sede-opts input { margin-top: .25rem; accent-color: var(--wine); }
+.sede-opts b { display: block; font-weight: 600; color: var(--ink); }
+.sede-opts small { color: var(--muted); font-size: .82rem; }
+.badge--sede { background: #F1E7F0; color: #6B2D5C; margin-left: .3rem; }

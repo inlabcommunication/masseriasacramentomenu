@@ -70,9 +70,18 @@
               <div class="stepper" data-k="kids"><button type="button" data-d="-1" aria-label="Meno bambini">−</button><input id="f-kids" type="number" min="0" max="200" value="0" inputmode="numeric" aria-label="Menù baby"><button type="button" data-d="1" aria-label="Più bambini">+</button></div></div>
           </div>
 
-          <div class="step"><span class="step__n">4</span><h3>Acconto da chiedere</h3></div>
+          <div class="step"><span class="step__n">4</span><h3>Pagamento</h3></div>
+          <div class="paymode" id="paymode" role="radiogroup" aria-label="Come paga">
+            <button type="button" role="radio" data-mode="link" aria-checked="true">Link di pagamento online</button>
+            <button type="button" role="radio" data-mode="sede" aria-checked="false">Paga in sede</button>
+          </div>
+          <div class="sede-opts hidden" id="sede-opts">
+            <label><input type="radio" name="sede-st" value="pagato" checked> <span><b>Ha già pagato l'acconto</b><small>in contanti, POS o bonifico</small></span></label>
+            <label><input type="radio" name="sede-st" value="saldato"> <span><b>Ha già pagato tutto</b><small>la prenotazione risulta saldata</small></span></label>
+            <label><input type="radio" name="sede-st" value="da_pagare"> <span><b>Non ha ancora pagato</b><small>pagherà in masseria, nessun link da mandare</small></span></label>
+          </div>
           <div class="dep">
-            <div class="field dep__field"><label for="f-dep">Acconto (€)</label><input id="f-dep" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            <div class="field dep__field"><label for="f-dep" id="f-dep-lbl">Acconto (€)</label><input id="f-dep" type="number" min="0" step="0.01" inputmode="decimal"></div>
             <div class="dep__info"><span id="dep-calc">—</span><button type="button" class="link-btn hidden" id="dep-reset">Usa l'acconto calcolato</button></div>
           </div>
 

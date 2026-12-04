@@ -8,7 +8,9 @@ let cfg = null;
 let bookings = [];
 let editingId = null;
 let depTouched = false;
-const form = { eventId: null };
+const form = { eventId: null, mode: 'link' };
+const sedeSt = () => (document.querySelector('input[name="sede-st"]:checked') || {}).value || 'pagato';
+const isSede = b => b && b.metodo === 'sede';
 
 const STATUS = {
   da_pagare: 'In attesa di pagamento',
@@ -154,14 +156,25 @@ function bindForm() {
   ['f-nome', 'f-tel'].forEach(id => $(id).addEventListener('input', updatePreview));
   $('f-dep').addEventListener('input', () => { depTouched = true; updatePreview(); });
   $('dep-reset').addEventListener('click', () => { depTouched = false; updatePreview(); });
+  $('paymode').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  document.querySelectorAll('input[name="sede-st"]').forEach(r => r.addEventListener('change', updatePreview));
   $('new-form').addEventListener('submit', submitForm);
   $('edit-cancel').addEventListener('click', () => { resetForm(); showTab('lista'); });
   $('c-new').addEventListener('click', () => { resetForm(); $('created').classList.add('hidden'); $('new-form-wrap').classList.remove('hidden'); $('f-nome').focus(); });
   $('c-copy').addEventListener('click', () => copy($('c-link').value));
 }
 
+function setMode(mode) {
+  form.mode = mode === 'sede' ? 'sede' : 'link';
+  $('paymode').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === form.mode)));
+  $('sede-opts').classList.toggle('hidden', form.mode !== 'sede');
+  if (!editingId) $('create-btn').textContent = form.mode === 'sede' ? 'Salva prenotazione' : 'Crea link di pagamento';
+  updatePreview();
+}
+
 function resetForm() {
   editingId = null; depTouched = false;
+  $('paymode').classList.remove('locked');
   form.eventId = form.eventId || (cfg.events[0] && cfg.events[0].id);
   $('new-form').reset();
   $('f-adults').value = 2; $('f-kids').value = 0;
@@ -170,7 +183,7 @@ function resetForm() {
   $('create-btn').textContent = 'Crea link di pagamento';
   $('edit-cancel').classList.add('hidden');
   msg($('form-err'), '', 'err');
-  renderEvPick(); updatePreview();
+  renderEvPick(); setMode(form.mode);
 }
 
 function readForm() {
@@ -203,6 +216,9 @@ function updatePreview() {
   rows += `<div class="row row--tot"><span>Totale</span><b>${eur(f.total)}</b></div>`;
   $('p-rows').innerHTML = rows;
   $('p-dep').textContent = eur(f.deposit);
+  const sede = form.mode === 'sede', sst = sedeSt();
+  $('f-dep-lbl').textContent = sede && sst !== 'da_pagare' ? 'Acconto pagato (€)' : 'Acconto (€)';
+  document.querySelector('.preview__dep > span').textContent = !sede ? 'Per confermare versa l\'acconto' : sst === 'da_pagare' ? 'Acconto da pagare in masseria' : 'Acconto già pagato in sede';
   $('p-rest').textContent = `Il resto (${eur(Math.max(0, f.total - f.deposit))}) in masseria`;
 
   // capienza
@@ -221,7 +237,9 @@ async function submitForm(e) {
   if (!f.ev) return msg(err, 'Scegli la festa.', 'err');
   if (!nome) { $('f-nome').focus(); return msg(err, 'Scrivi il nome del cliente.', 'err'); }
   if (f.adults + f.kids < 1) return msg(err, 'Indica almeno una persona.', 'err');
-  if (f.deposit < 50) return msg(err, !f.adults && !depTouched ? `Con solo ${childLabel().toLowerCase()} non c'è acconto da pagare: aggiungi almeno un adulto oppure scrivi l'acconto a mano.` : 'L\'acconto deve essere di almeno € 0,50.', 'err');
+  const sede = form.mode === 'sede';
+  if (!sede && f.deposit < 50) return msg(err, !f.adults && !depTouched ? `Con solo ${childLabel().toLowerCase()} non c'è acconto da pagare: aggiungi almeno un adulto oppure scrivi l'acconto a mano.` : 'L\'acconto deve essere di almeno € 0,50.', 'err');
+  if (sede && f.deposit < 0) return msg(err, 'L\'acconto non può essere negativo.', 'err');
   if (f.deposit > f.total) return msg(err, 'L\'acconto non può essere più alto del totale.', 'err');
   msg(err, '', 'err');
 
@@ -233,14 +251,24 @@ async function submitForm(e) {
     noteCliente: $('f-note-c').value.trim(), noteInterne: $('f-note-i').value.trim(),
     updatedAt: new Date().toISOString(),
   };
+  if (sede) {
+    const st = sedeSt(), prev = bookings.find(b => b.id === editingId) || {};
+    Object.assign(data, { metodo: 'sede', status: st, paidOnline: false,
+      paidAt: st === 'da_pagare' ? '' : (prev.paidAt || data.updatedAt),
+      paidAmount: st === 'da_pagare' ? 0 : f.deposit });
+    if (st === 'saldato' && !prev.saldatoAt) data.saldatoAt = data.updatedAt;
+  }
   const btn = $('create-btn'); btn.disabled = true; const txt = btn.textContent; btn.innerHTML = '<span class="spinner"></span> Salvo…';
   try {
     let id = editingId;
     if (id) await setFields(`${COLL}/${id}`, data, { mustExist: true });
-    else { id = newId(); await setFields(`${COLL}/${id}`, { ...data, status: 'da_pagare', createdAt: data.updatedAt }); }
+    else { id = newId(); await setFields(`${COLL}/${id}`, { status: 'da_pagare', ...data, createdAt: data.updatedAt }); }
     const saved = { ...(bookings.find(b => b.id === id) || { status: 'da_pagare' }), ...data, id };
     bookings = [saved, ...bookings.filter(b => b.id !== id)];
-    showCreated(saved, !!editingId);
+    if (sede) {
+      toast(`${editingId ? 'Modifiche salvate' : 'Prenotazione salvata'}: ${saved.nome}`);
+      resetForm(); showTab('lista'); renderList(); renderStats();
+    } else showCreated(saved, !!editingId);
     editingId = null;
     refresh();
   } catch (ex) {
@@ -274,7 +302,12 @@ function startEdit(b) {
   $('form-sub').textContent = 'Il link resta lo stesso: il cliente vedrà subito i dati aggiornati.';
   $('create-btn').textContent = 'Salva modifiche';
   $('edit-cancel').classList.remove('hidden');
-  renderEvPick(); updatePreview();
+  if (isSede(b)) {
+    const r = document.querySelector(`input[name="sede-st"][value="${STATUS[b.status] && b.status !== 'annullato' ? b.status : 'pagato'}"]`); if (r) r.checked = true;
+    $('form-sub').textContent = 'Prenotazione pagata in sede: puoi cambiare dati e stato del pagamento.';
+  }
+  $('paymode').classList.add('locked');
+  renderEvPick(); setMode(isSede(b) ? 'sede' : 'link');
 }
 
 /* ═══ PRENOTAZIONI ═══ */
@@ -345,8 +378,10 @@ function renderList() {
     const st = STATUS[b.status] ? b.status : 'da_pagare';
     const created = b.createdAt ? new Date(b.createdAt).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }) : '';
     const paid = b.paidAt ? ` · ${new Date(b.paidAt).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}` : '';
+    const sede = isSede(b);
     const more = [];
-    if (st === 'da_pagare') more.push(['edit', 'Modifica'], ['paid', 'Segna acconto pagato (es. bonifico)']);
+    if (st === 'da_pagare' || (sede && st !== 'annullato')) more.push(['edit', 'Modifica']);
+    if (st === 'da_pagare') more.push(['paid', sede ? 'Segna acconto pagato' : 'Segna acconto pagato (es. bonifico)']);
     if (st === 'pagato') more.push(['saldato', 'Segna saldato'], ['unpaid', 'Riporta "in attesa di pagamento"']);
     if (st === 'saldato') more.push(['paid', 'Riporta "acconto pagato"']);
     if (st !== 'annullato') more.push(['cancel', 'Annulla prenotazione']);
@@ -363,15 +398,16 @@ function renderList() {
       </div>
       <div class="bk__money">
         <div>Acconto <b>${eur(b.paidAmount || b.deposit)}</b> / ${eur(b.total)}</div>
-        <span class="badge badge--${st}">${STATUS[st]}${paid}</span>
+        <span class="badge badge--${st}">${sede && st === 'da_pagare' ? 'Da pagare in sede' : STATUS[st]}${paid}</span>${sede && st !== 'da_pagare' ? '<span class="badge badge--sede">In sede</span>' : ''}
       </div>
       <div class="bk__acts">
-        ${st === 'da_pagare' ? `<button class="ibtn" data-act="copy">Copia link</button><a class="ibtn ibtn--wa" href="${esc(waLink(b))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${st === 'da_pagare' && sede ? `<button class="ibtn ibtn--ok" data-act="paid">Acconto pagato</button>` : ''}
+        ${st === 'da_pagare' && !sede ? `<button class="ibtn" data-act="copy">Copia link</button><a class="ibtn ibtn--wa" href="${esc(waLink(b))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         ${st === 'pagato' ? `<button class="ibtn ibtn--ok" data-act="saldato">€ Saldato</button>` : ''}
         ${st === 'annullato' ? `<button class="ibtn ibtn--del" data-act="delete">Elimina</button>` : ''}
         ${st !== 'da_pagare' && st !== 'annullato' ? `<a class="ibtn" href="${esc(linkFor(b.id))}" target="_blank" rel="noopener">Pagina</a>` : ''}
         <details class="more"><summary class="ibtn" aria-label="Altre azioni">⋯</summary><div class="more__menu">
-          ${st === 'da_pagare' ? `<button data-act="open">Apri la pagina del cliente</button>` : ''}
+          ${st === 'da_pagare' && !sede ? `<button data-act="open">Apri la pagina del cliente</button>` : ''}
           ${more.map(([a, l]) => `<button data-act="${a}"${a === 'delete' || a === 'cancel' ? ' class="danger"' : ''}>${l}</button>`).join('')}
         </div></details>
       </div>
@@ -428,13 +464,13 @@ async function deleteCancelled() {
 }
 
 function exportCsv() {
-  const cols = ['Creata', 'Festa', 'Nome', 'Telefono', 'Adulti', childLabel(), 'Totale €', 'Acconto €', 'Da saldare €', 'Stato', 'Pagato il', 'Nota cliente', 'Note interne', 'Link'];
+  const cols = ['Creata', 'Festa', 'Nome', 'Telefono', 'Adulti', childLabel(), 'Totale €', 'Acconto €', 'Da saldare €', 'Stato', 'Pagamento', 'Pagato il', 'Nota cliente', 'Note interne', 'Link'];
   const d = s => s ? new Date(s).toLocaleString('it-IT') : '';
   const n = c => ((Number(c) || 0) / 100).toFixed(2).replace('.', ',');
   const rows = filtered().map(b => {
     const dep = Number(b.paidAmount || b.deposit) || 0;
     const rest = b.status === 'saldato' || b.status === 'annullato' ? 0 : Math.max(0, (Number(b.total) || 0) - (b.status === 'da_pagare' ? 0 : dep));
-    return [d(b.createdAt), b.eventTitle, b.nome, b.tel, b.adults, b.kids, n(b.total), n(b.deposit), n(rest), STATUS[b.status] || b.status, d(b.paidAt), b.noteCliente, b.noteInterne, linkFor(b.id)];
+    return [d(b.createdAt), b.eventTitle, b.nome, b.tel, b.adults, b.kids, n(b.total), n(b.deposit), n(rest), STATUS[b.status] || b.status, isSede(b) ? 'In sede' : 'Online', d(b.paidAt), b.noteCliente, b.noteInterne, linkFor(b.id)];
   });
   const csv = [cols, ...rows].map(r => r.map(v => {
     let s = String(v ?? '');
