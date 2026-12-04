@@ -122,7 +122,8 @@
       <div class="toolbar">
         <select id="flt-ev" aria-label="Festa"><option value="">Tutte le feste</option></select>
         <select id="flt-st" aria-label="Stato">
-          <option value="">Tutti gli stati</option>
+          <option value="">Attive (senza annullate)</option>
+          <option value="tutte">Tutte, anche annullate</option>
           <option value="da_pagare">In attesa di pagamento</option>
           <option value="pagato">Acconto pagato</option>
           <option value="saldato">Saldato</option>
@@ -131,6 +132,7 @@
         <input type="search" id="flt-q" placeholder="Cerca nome o telefono" aria-label="Cerca">
         <span class="toolbar__sp"></span>
         <button class="btn btn--line btn--sm" id="btn-refresh">Aggiorna</button>
+        <button class="btn btn--line btn--sm btn--danger hidden" id="btn-del-cancelled">Elimina le annullate</button>
         <button class="btn btn--line btn--sm" id="btn-csv">Esporta CSV</button>
       </div>
       <div class="list" id="list"></div>

@@ -188,3 +188,11 @@
 /* avviso nuova versione */
 .update { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; text-align: center;
   background: #FCF3DD; border-bottom: 1px solid rgba(168,130,58,.5); color: #5E400C; padding: .8rem 1rem; font-size: .95rem; font-weight: 600; }
+
+/* eliminazione */
+.ibtn--del { border-color: rgba(178,58,46,.45); color: var(--red); }
+.ibtn--del:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.btn--danger { color: var(--red); border-color: rgba(178,58,46,.45); }
+.btn--danger:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: #fff; }
+/* sul telefono il menù ⋯ si allinea al bordo destro della scheda, così resta dentro lo schermo */
+@media (max-width: 900px){ .bk__acts { position: relative; } .more { position: static; } .more__menu { left: auto; right: 0; max-width: 100%; } }

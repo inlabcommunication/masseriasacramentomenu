@@ -283,6 +283,7 @@ function bindList() {
   $('flt-q').addEventListener('input', renderList);
   $('btn-refresh').addEventListener('click', () => refresh(true));
   $('btn-csv').addEventListener('click', exportCsv);
+  $('btn-del-cancelled').addEventListener('click', deleteCancelled);
   $('flt-ev').innerHTML = '<option value="">Tutte le feste</option>' + cfg.events.map(e => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('');
   document.addEventListener('click', e => { document.querySelectorAll('details.more[open]').forEach(d => { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
 }
@@ -327,14 +328,17 @@ function renderStats() {
 
 function filtered() {
   const ev = $('flt-ev').value, st = $('flt-st').value, q = $('flt-q').value.trim().toLowerCase();
-  return bookings.filter(b => (!ev || b.eventId === ev) && (!st || b.status === st)
+  return bookings.filter(b => (!ev || b.eventId === ev) && (st === 'tutte' || (st ? b.status === st : b.status !== 'annullato'))
     && (!q || String(b.nome || '').toLowerCase().includes(q) || String(b.tel || '').replace(/\s/g, '').includes(q.replace(/\s/g, ''))));
 }
 
 function renderList() {
+  const nCanc = bookings.filter(b => b.status === 'annullato').length;
+  $('btn-del-cancelled').classList.toggle('hidden', !nCanc);
+  $('btn-del-cancelled').textContent = `Elimina le annullate (${nCanc})`;
   const list = filtered();
   if (!list.length) {
-    $('list').innerHTML = `<div class="empty">${bookings.length ? 'Nessuna prenotazione con questi filtri.' : 'Ancora nessuna prenotazione. Crea il primo link dalla scheda <b>＋ Nuovo link</b>.'}</div>`;
+    $('list').innerHTML = `<div class="empty">${bookings.length ? (bookings.every(b => b.status === 'annullato') && !$('flt-st').value ? 'Nessuna prenotazione attiva. Le annullate le trovi scegliendo "Tutte, anche annullate" nel filtro.' : 'Nessuna prenotazione con questi filtri.') : 'Ancora nessuna prenotazione. Crea il primo link dalla scheda <b>＋ Nuovo link</b>.'}</div>`;
     return;
   }
   $('list').innerHTML = list.map(b => {
@@ -347,6 +351,7 @@ function renderList() {
     if (st === 'saldato') more.push(['paid', 'Riporta "acconto pagato"']);
     if (st !== 'annullato') more.push(['cancel', 'Annulla prenotazione']);
     if (st === 'annullato') more.push(['restore', 'Riattiva'], ['delete', 'Elimina definitivamente']);
+    if (st === 'da_pagare') more.push(['delete', 'Elimina definitivamente']);
     return `<article class="bk bk--${st}" data-id="${esc(b.id)}">
       <div>
         <div class="bk__name">${esc(b.nome)}</div>
@@ -363,6 +368,7 @@ function renderList() {
       <div class="bk__acts">
         ${st === 'da_pagare' ? `<button class="ibtn" data-act="copy">Copia link</button><a class="ibtn ibtn--wa" href="${esc(waLink(b))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         ${st === 'pagato' ? `<button class="ibtn ibtn--ok" data-act="saldato">€ Saldato</button>` : ''}
+        ${st === 'annullato' ? `<button class="ibtn ibtn--del" data-act="delete">Elimina</button>` : ''}
         ${st !== 'da_pagare' && st !== 'annullato' ? `<a class="ibtn" href="${esc(linkFor(b.id))}" target="_blank" rel="noopener">Pagina</a>` : ''}
         <details class="more"><summary class="ibtn" aria-label="Altre azioni">⋯</summary><div class="more__menu">
           ${st === 'da_pagare' ? `<button data-act="open">Apri la pagina del cliente</button>` : ''}
@@ -393,7 +399,7 @@ async function action(id, act) {
     if (act === 'cancel' && !confirm(`Annullare la prenotazione di ${b.nome}? Il link non permetterà più di pagare.`)) return;
     if (act === 'unpaid' && !confirm(`Riportare ${b.nome} a "in attesa di pagamento"? Usalo solo se l'acconto non è stato davvero pagato.`)) return;
     if (act === 'delete') {
-      if (!confirm(`Eliminare definitivamente la prenotazione di ${b.nome}?`)) return;
+      if (!confirm(`Eliminare definitivamente la prenotazione di ${b.nome}?${b.status === 'da_pagare' ? ' Il link che le hai mandato non funzionerà più.' : ''}`)) return;
       await deleteDoc(`${COLL}/${id}`);
       bookings = bookings.filter(x => x.id !== id);
       toast('Prenotazione eliminata');
@@ -405,6 +411,20 @@ async function action(id, act) {
     renderStats(); renderList();
     $('tab-n').textContent = bookings.filter(x => x.status === 'da_pagare').length || '';
   } catch (e) { alert('Operazione non riuscita: ' + e.message); }
+}
+
+async function deleteCancelled() {
+  const list = bookings.filter(b => b.status === 'annullato');
+  if (!list.length) return;
+  if (!confirm(`Eliminare definitivamente ${list.length === 1 ? 'la prenotazione annullata' : `le ${list.length} prenotazioni annullate`}? Non si possono recuperare.`)) return;
+  const btn = $('btn-del-cancelled'); btn.disabled = true;
+  let ok = 0;
+  for (const b of list) {
+    try { await deleteDoc(`${COLL}/${b.id}`); ok++; bookings = bookings.filter(x => x.id !== b.id); } catch (e) { console.warn(e); }
+  }
+  btn.disabled = false;
+  renderStats(); renderList();
+  toast(ok === list.length ? `${ok === 1 ? 'Prenotazione eliminata' : `${ok} prenotazioni eliminate`}` : `Eliminate ${ok} su ${list.length}: riprova per le altre`);
 }
 
 function exportCsv() {
