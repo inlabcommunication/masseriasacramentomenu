@@ -12,7 +12,7 @@ async function sendReceipt(stripe, s) {
     if (!email || !piId) return 'no_email';
     const pi = await stripe.paymentIntents.retrieve(piId, { expand: ['latest_charge'] });
     const ch = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
-    if (pi.receipt_email || (ch && ch.receipt_number)) return 'already' + (pi.receipt_email ? ':pi_email' : '') + (ch && ch.receipt_number ? ':rn' : '') + (ch && ch.receipt_email ? ':ch_email' : ''); // già inviata
+    if (pi.receipt_email || (ch && ch.receipt_number)) return 'already'; // già inviata
     await stripe.paymentIntents.update(piId, { receipt_email: email });
     return 'sent';
   } catch (e) { console.warn('receipt', e.message); return 'error: ' + String(e.message || '').slice(0, 200); }
