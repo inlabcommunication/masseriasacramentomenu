@@ -49,12 +49,47 @@ export function parseVoice(text, events = []) {
   if (kids != null) out.kids = kids;
 
   // telefono: 9-11 cifre, anche dette a gruppi
-  const digits = t.match(/(?:\+?39\s*)?(?:\d[\s.-]?){9,11}/);
+  const digits = t.match(/(?:\+?39\s*)?(?<!\d)[03](?:[\s.-]?\d){8,10}(?!\d)/);
   if (digits) { const d = digits[0].replace(/\D/g, '').replace(/^39(?=\d{9,10}$)/, ''); if (d.length >= 9 && d.length <= 11) out.tel = d.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3'); }
 
   // anticipo / acconto
   const dep = t.match(new RegExp(`(?:acconto|anticipo|anticipato|lasciato|versato|pagato|caparra)\\s+(?:di\\s+|da\\s+)?${N}\\s*(?:euro|€)?`)) || t.match(new RegExp(`${N}\\s*(?:euro|€)\\s+(?:di\\s+)?(?:acconto|anticipo|caparra)`));
   if (dep) out.deposit = Math.round(toNum(dep[1]) * 100);
+
+  // un numero da solo ("Natale Rossi 4") = numero di persone
+  if (out.adults == null && out.kids == null) {
+    const t2 = t.replace(/(?:\+?39\s*)?(?<!\d)[03](?:[\s.-]?\d){8,10}(?!\d)/g, ' ')
+      .replace(new RegExp(`${N}\\s*(?:euro|€)`, 'g'), ' ')
+      .replace(new RegExp(`(?:acconto|anticipo|anticipato|lasciato|versato|pagato|caparra)\\s+(?:di\\s+|da\\s+)?${N}`, 'g'), ' ')
+      .replace(/\b(?:\d{1,2}|primo|venticinque|trentuno)\s+(?:dicembre|gennaio)\b/g, ' ').replace(/\b(?:25|31)\b/g, ' ');
+    const nums = [...t2.matchAll(new RegExp(`${N}(?![a-zà-ù\\d])`, 'g'))].map(x => Math.round(toNum(x[1]))).filter(n => n >= 1 && n <= 150);
+    if (nums.length === 1) out.adults = nums[0];
+  }
+
+  // nome senza "a nome di": tolgo festa, numeri, telefono, soldi e parole di servizio; quello che resta è il nome
+  if (!out.nome) {
+    const U = '(?:menù\\s+|menu\\s+)?(?:adult[oie]|grand[ie]|person[ae]|bambin[oaie]|bimb[oaie]|baby|piccol[oaie]|ragazzin[oaie]|neonat[oaie]|ospit[ie]|coperti|post[oi])';
+    let r = t;
+    const drop = [
+      /(?:telefono|tel|cellulare|cell|numero)?\s*(?:\+?39\s*)?(?<!\d)[03](?:[\s.-]?\d){8,10}(?!\d)/g,
+      new RegExp(`(?:ha\\s+)?(?:lasciato|versato|pagato|anticipato|acconto|anticipo|caparra)\\s+(?:di\\s+|da\\s+)?${N}\\s*(?:euro|€)?`, 'g'),
+      new RegExp(`${N}\\s*(?:euro|€)`, 'g'),
+      new RegExp(`${N}\\s+${U}`, 'g'),
+      new RegExp(`(?:siamo|saremo|sono|in)\\s+(?:in\\s+)?${N}(?![a-zà-ù])`, 'g'),
+      /(?:pranzo|cenone|cena)?\s*(?:di|del|della|per)?\s*(?:natale|san\s+silvestro|silvestro|capodanno|primo\s+(?:dell'\s*|del\s+)?anno)/g,
+      /\b(?:\d{1,2}|primo|venticinque|trentuno)\s+(?:dicembre|gennaio)\b/g,
+      /\b(?:in\s+sede|in\s+masseria|di\s+cui)\b/g,
+      /\d+/g,
+    ];
+    drop.forEach(re => { r = r.replace(re, ' '); });
+    const FILL = new Set(('a al alla nome di del della dei delle per prenotazione prenota prenotare prenotato prenotata vorrei voglio vuole '
+      + 'il la lo i gli le l e ed o con cui che sono siamo saremo sarà signor signore signora sig sigra ha hanno '
+      + 'contanti pos tavolo posti posto totale ok okay allora poi ciao tipo euro note nota numero telefono cellulare mi ci '
+      + 'pranzo cena cenone dicembre gennaio anche tutti tutto paga pagato pagare lasciato versato acconto anticipo caparra '
+      + 'adulti adulto bambini bambino persone persona menù menu baby più').split(' ').concat(Object.keys(NUM)));
+    const words = r.split(/[\s,.;:!?]+/).filter(w => w && /^[a-zà-ù'-]{2,}$/.test(w) && !FILL.has(w));
+    if (words.length) out.nome = cap(words.slice(0, 3).join(' '));
+  }
 
   // in sede
   if (/in sede|in masseria|paga qui|pagato qui|ha lasciato|ha anticipato|contanti|\bpos\b/.test(t)) out.sede = true;
