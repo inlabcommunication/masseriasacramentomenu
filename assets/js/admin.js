@@ -186,9 +186,11 @@ function updatePreview() {
   const f = readForm(); const ev = f.ev; if (!ev) return;
   $('q-adult-p').textContent = `${eur(ev.priceAdult)} · acconto ${eur(ev.depositAdult)}`;
   $('q-kid-lbl').textContent = childLabel();
-  $('q-kid-p').textContent = `${eur(ev.priceChild)} · acconto ${eur(ev.depositChild)}`;
+  $('q-kid-p').textContent = `${eur(ev.priceChild)} · ${Number(ev.depositChild) ? `acconto ${eur(ev.depositChild)}` : 'senza acconto'}`;
   if (!depTouched) $('f-dep').value = fromCents(f.calcDeposit);
-  $('dep-calc').textContent = `Calcolato: ${eur(f.calcDeposit)} (${Number(ev.depositAdult) === Number(ev.depositChild) ? `${eur(ev.depositAdult)} a persona` : `${eur(ev.depositAdult)} × adulto, ${eur(ev.depositChild)} × ${childLabel().toLowerCase()}`})`;
+  const dA = Number(ev.depositAdult) || 0, dC = Number(ev.depositChild) || 0;
+  const rule = dA === dC ? `${eur(dA)} a persona` : !dC ? `${eur(dA)} × adulto, ${childLabel().toLowerCase()} senza acconto` : `${eur(dA)} × adulto, ${eur(dC)} × ${childLabel().toLowerCase()}`;
+  $('dep-calc').textContent = `Calcolato: ${eur(f.calcDeposit)} (${rule})`;
   $('dep-reset').classList.toggle('hidden', !depTouched || f.deposit === f.calcDeposit);
 
   const name = $('f-nome').value.trim().split(/\s+/)[0];
@@ -219,7 +221,7 @@ async function submitForm(e) {
   if (!f.ev) return msg(err, 'Scegli la festa.', 'err');
   if (!nome) { $('f-nome').focus(); return msg(err, 'Scrivi il nome del cliente.', 'err'); }
   if (f.adults + f.kids < 1) return msg(err, 'Indica almeno una persona.', 'err');
-  if (f.deposit < 50) return msg(err, 'L\'acconto deve essere di almeno € 0,50.', 'err');
+  if (f.deposit < 50) return msg(err, !f.adults && !depTouched ? `Con solo ${childLabel().toLowerCase()} non c'è acconto da pagare: aggiungi almeno un adulto oppure scrivi l'acconto a mano.` : 'L\'acconto deve essere di almeno € 0,50.', 'err');
   if (f.deposit > f.total) return msg(err, 'L\'acconto non può essere più alto del totale.', 'err');
   msg(err, '', 'err');
 
