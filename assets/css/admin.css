@@ -209,3 +209,20 @@
 .sede-opts b { display: block; font-weight: 600; color: var(--ink); }
 .sede-opts small { color: var(--muted); font-size: .82rem; }
 .badge--sede { background: #F1E7F0; color: #6B2D5C; margin-left: .3rem; }
+
+/* prenotazione a voce */
+.voice { display: flex; gap: 1rem; align-items: flex-start; background: var(--sand); border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1.4rem; }
+.voice__mic { flex: none; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--wine); color: #fff; display: grid; place-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(140,28,36,.3); }
+.voice__mic.on { background: var(--red); animation: vpulse 1.2s ease-in-out infinite; }
+@keyframes vpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(178,58,46,.45); } 50% { box-shadow: 0 0 0 12px rgba(178,58,46,0); } }
+.voice__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
+.voice__body b { color: var(--ink); font-weight: 600; }
+.voice__body small { color: var(--muted); font-size: .84rem; }
+.voice__row { display: flex; gap: .5rem; margin-top: .3rem; }
+.voice__row input { flex: 1; min-width: 0; font: inherit; font-size: .95rem; padding: .55rem .8rem; border: 1px solid var(--line-2); border-radius: 99px; background: #fff; }
+.voice__row input:focus { outline: none; border-color: var(--wine); }
+.voice__res { font-size: .88rem; border-radius: 8px; padding: .55rem .75rem; background: #fff; color: var(--text); }
+.voice__res.ok { border-left: 3px solid var(--ok); }
+.voice__res.err { border-left: 3px solid var(--red); color: #8A2A20; }
+@media (max-width: 480px){ .voice { padding: .9rem; gap: .8rem; } .voice__mic { width: 50px; height: 50px; } }
+.new-grid > * { min-width: 0; }

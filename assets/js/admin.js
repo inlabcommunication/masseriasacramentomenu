@@ -1,5 +1,6 @@
 /* Area staff: crea i link di pagamento, segue le prenotazioni, gestisce feste e menù. */
 import { setFields, listDocs, deleteDoc, COLL, CONFIG_PATH } from './db.js';
+import { parseVoice } from './voce.js';
 import { loadCfg, DEFAULT_CFG, eur, esc, calc, people, sha256, newId, linkFor, telHref } from './feste.js';
 
 const $ = id => document.getElementById(id);
@@ -59,7 +60,7 @@ async function copy(text) {
 }
 
 /* ── controllo versione: una dashboard rimasta aperta non deve salvare con il codice vecchio ── */
-const CODE_FILES = ['/assets/js/db.js', '/assets/js/feste.js', '/assets/js/admin.js'];
+const CODE_FILES = ['/assets/js/db.js', '/assets/js/feste.js', '/assets/js/admin.js', '/assets/js/voce.js'];
 let codeSig = null, outdated = false;
 async function readCodeSig() {
   const texts = await Promise.all(CODE_FILES.map(f => fetch(f, { cache: 'no-store' }).then(r => r.ok ? r.text() : '')));
@@ -157,9 +158,53 @@ function bindForm() {
   $('dep-reset').addEventListener('click', () => { depTouched = false; updatePreview(); });
   $('paymode').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   $('new-form').addEventListener('submit', submitForm);
+  bindVoice();
   $('edit-cancel').addEventListener('click', () => { resetForm(); showTab('lista'); });
   $('c-new').addEventListener('click', () => { resetForm(); $('created').classList.add('hidden'); $('new-form-wrap').classList.remove('hidden'); $('f-nome').focus(); });
   $('c-copy').addEventListener('click', () => copy($('c-link').value));
+}
+
+/* ── prenotazione a voce ── */
+let rec = null;
+function bindVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $('v-mic');
+  if (!SR) {
+    mic.classList.add('hidden');
+    $('v-hint').innerHTML = 'Tocca il campo qui sotto e usa il <b>microfono della tastiera</b> per dettare, per esempio: <i>"Natale a nome di Mario Rossi, 4 adulti e 2 bambini"</i>';
+  } else mic.addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'it-IT'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let text = '', failed = false;
+    rec.onresult = e => { text = Array.from(e.results).map(r => r[0].transcript).join(' '); $('v-text').value = text; };
+    rec.onerror = e => { failed = true; voiceMsg({ 'not-allowed': 'Il browser non ha il permesso di usare il microfono: consentilo dalle impostazioni del sito e riprova.', 'service-not-allowed': 'Il browser non ha il permesso di usare il microfono: consentilo dalle impostazioni del sito e riprova.', 'no-speech': 'Non ho sentito niente: premi il microfono e riprova.', 'network': 'Il riconoscimento vocale ha bisogno di internet: controlla la connessione.' }[e.error] || 'Il microfono non ha funzionato: riprova, oppure scrivi nel campo.', 'err'); };
+    rec.onend = () => { rec = null; mic.classList.remove('on'); $('v-title').textContent = 'Detta la prenotazione'; if (text.trim()) applyVoice(text); else if (!failed) voiceMsg('Non ho sentito niente: premi il microfono e riprova.', 'err'); };
+    try { rec.start(); mic.classList.add('on'); $('v-title').textContent = 'Ti ascolto… parla pure'; $('v-res').classList.add('hidden'); }
+    catch (ex) { rec = null; voiceMsg('Il microfono non è disponibile: scrivi nel campo qui sotto.', 'err'); }
+  });
+  $('v-go').addEventListener('click', () => applyVoice($('v-text').value));
+  $('v-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyVoice($('v-text').value); } });
+}
+
+function voiceMsg(text, kind) { const el = $('v-res'); el.textContent = text; el.className = `voice__res ${kind}`; }
+
+function applyVoice(text) {
+  const r = parseVoice(text, cfg.events);
+  if (!Object.keys(r).length) return voiceMsg('Non ho capito. Prova così: "Natale a nome di Mario Rossi, 4 adulti e 2 bambini".', 'err');
+  if (r.sede && !editingId && form.mode !== 'sede') setMode('sede');
+  if (r.eventId && r.eventId !== form.eventId) { form.eventId = r.eventId; if (!editingId) depTouched = false; renderEvPick(); }
+  if (r.nome) $('f-nome').value = r.nome;
+  if (r.tel) $('f-tel').value = r.tel;
+  else if (r.nome && !editingId) $('f-tel').value = '';
+  if (r.adults != null) $('f-adults').value = Math.min(200, r.adults);
+  if (r.kids != null) $('f-kids').value = Math.min(200, r.kids);
+  else if (r.adults != null) $('f-kids').value = 0;
+  if (r.deposit != null) { $('f-dep').value = fromCents(r.deposit); if (form.mode !== 'sede') depTouched = true; }
+  updatePreview();
+  const ev = evById(form.eventId), f = readForm();
+  const parts = [r.eventId && ev ? ev.title : null, r.nome || null, (r.adults != null || r.kids != null) ? people({ adults: f.adults, kids: f.kids }, childLabel()) : null, r.tel ? `tel. ${r.tel}` : null, r.deposit != null ? `${form.mode === 'sede' ? 'anticipo' : 'acconto'} ${eur(r.deposit)}` : null, r.sede ? 'in sede' : null].filter(Boolean);
+  const miss = [!r.eventId && 'la festa', !r.nome && 'il nome', r.adults == null && r.kids == null && 'le persone'].filter(Boolean);
+  voiceMsg(`Ho capito: ${parts.join(' · ')}.${miss.length ? ` Non ho capito ${miss.join(', ')}: completa a mano.` : ' Controlla e premi il pulsante in fondo.'}`, miss.length ? 'err' : 'ok');
 }
 
 function setMode(mode) {
@@ -178,6 +223,7 @@ function setMode(mode) {
 function resetForm() {
   editingId = null; depTouched = false;
   $('paymode').classList.remove('locked');
+  $('v-text').value = ''; $('v-res').classList.add('hidden');
   form.eventId = form.eventId || (cfg.events[0] && cfg.events[0].id);
   $('new-form').reset();
   $('f-adults').value = 2; $('f-kids').value = 0;
