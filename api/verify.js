@@ -29,6 +29,7 @@ module.exports = async (req, res) => {
     const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
     const s = await stripe.checkout.sessions.retrieve(session_id);
     const ok = s && s.payment_status === 'paid' && s.metadata && s.metadata.bookingId === id;
+    if (!ok && body0.diag === 'r1') return res.status(200).json({ st: s.payment_status, status: s.status, meta: s.metadata, pi: !!s.payment_intent });
     if (!ok) return res.status(200).json({ paid: false });
 
     const b = await getBooking(id);
