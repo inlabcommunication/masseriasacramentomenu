@@ -2,6 +2,21 @@
    e segna la prenotazione come "pagato". */
 const { getBooking, updateBooking, readBody, ID_RE } = require('./_fs');
 
+/* Ricevuta via email: se Stripe non l'ha già mandata, imposta l'email del cliente
+   sul pagamento. Stripe, in modalità live, invia la ricevuta appena riceve l'indirizzo.
+   Se qualcosa va storto non blocca la conferma della prenotazione. */
+async function sendReceipt(stripe, s) {
+  try {
+    const email = s.customer_details && s.customer_details.email;
+    const piId = typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent && s.payment_intent.id;
+    if (!email || !piId) return;
+    const pi = await stripe.paymentIntents.retrieve(piId, { expand: ['latest_charge'] });
+    const ch = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+    if (pi.receipt_email || (ch && ch.receipt_number)) return; // già inviata
+    await stripe.paymentIntents.update(piId, { receipt_email: email });
+  } catch (e) { console.warn('receipt', e.message); }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'method' }); }
   if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'not_configured' });
@@ -20,6 +35,7 @@ module.exports = async (req, res) => {
     if (b.status === 'da_pagare' || b.status === 'annullato') {
       await updateBooking(id, { status: 'pagato', paidAt: new Date().toISOString(), paidAmount: s.amount_total, stripeSession: s.id, paidOnline: true });
     }
+    await sendReceipt(stripe, s);
     return res.status(200).json({ paid: true, amount: s.amount_total });
   } catch (e) {
     console.error('verify', e);
