@@ -9,7 +9,6 @@ let bookings = [];
 let editingId = null;
 let depTouched = false;
 const form = { eventId: null, mode: 'link' };
-const sedeSt = () => (document.querySelector('input[name="sede-st"]:checked') || {}).value || 'pagato';
 const isSede = b => b && b.metodo === 'sede';
 
 const STATUS = {
@@ -157,7 +156,6 @@ function bindForm() {
   $('f-dep').addEventListener('input', () => { depTouched = true; updatePreview(); });
   $('dep-reset').addEventListener('click', () => { depTouched = false; updatePreview(); });
   $('paymode').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-  document.querySelectorAll('input[name="sede-st"]').forEach(r => r.addEventListener('change', updatePreview));
   $('new-form').addEventListener('submit', submitForm);
   $('edit-cancel').addEventListener('click', () => { resetForm(); showTab('lista'); });
   $('c-new').addEventListener('click', () => { resetForm(); $('created').classList.add('hidden'); $('new-form-wrap').classList.remove('hidden'); $('f-nome').focus(); });
@@ -167,7 +165,7 @@ function bindForm() {
 function setMode(mode) {
   form.mode = mode === 'sede' ? 'sede' : 'link';
   $('paymode').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === form.mode)));
-  $('sede-opts').classList.toggle('hidden', form.mode !== 'sede');
+  if (!editingId) { depTouched = false; if (form.mode === 'sede') $('f-dep').value = ''; }
   if (!editingId) {
     const sede = form.mode === 'sede';
     $('create-btn').textContent = sede ? 'Salva prenotazione' : 'Crea link di pagamento';
@@ -196,7 +194,7 @@ function readForm() {
   const adults = Math.max(0, parseInt($('f-adults').value, 10) || 0);
   const kids = Math.max(0, parseInt($('f-kids').value, 10) || 0);
   const c = ev ? calc(ev, adults, kids) : { total: 0, deposit: 0 };
-  const deposit = depTouched ? toCents($('f-dep').value) : c.deposit;
+  const deposit = form.mode === 'sede' || depTouched ? toCents($('f-dep').value) : c.deposit;
   return { ev, adults, kids, total: c.total, calcDeposit: c.deposit, deposit };
 }
 
@@ -205,11 +203,12 @@ function updatePreview() {
   $('q-adult-p').textContent = `${eur(ev.priceAdult)} · acconto ${eur(ev.depositAdult)}`;
   $('q-kid-lbl').textContent = childLabel();
   $('q-kid-p').textContent = `${eur(ev.priceChild)} · ${Number(ev.depositChild) ? `acconto ${eur(ev.depositChild)}` : 'senza acconto'}`;
-  if (!depTouched) $('f-dep').value = fromCents(f.calcDeposit);
+  const sede = form.mode === 'sede';
+  if (!depTouched && !sede) $('f-dep').value = fromCents(f.calcDeposit);
   const dA = Number(ev.depositAdult) || 0, dC = Number(ev.depositChild) || 0;
   const rule = dA === dC ? `${eur(dA)} a persona` : !dC ? `${eur(dA)} × adulto, ${childLabel().toLowerCase()} senza acconto` : `${eur(dA)} × adulto, ${eur(dC)} × ${childLabel().toLowerCase()}`;
-  $('dep-calc').textContent = `Calcolato: ${eur(f.calcDeposit)} (${rule})`;
-  $('dep-reset').classList.toggle('hidden', !depTouched || f.deposit === f.calcDeposit);
+  $('dep-calc').textContent = sede ? `Lascia vuoto se non ha anticipato niente. Acconto previsto: ${eur(f.calcDeposit)} (${rule})` : `Calcolato: ${eur(f.calcDeposit)} (${rule})`;
+  $('dep-reset').classList.toggle('hidden', sede || !depTouched || f.deposit === f.calcDeposit);
 
   const name = $('f-nome').value.trim().split(/\s+/)[0];
   $('p-name').textContent = name || '…';
@@ -221,9 +220,9 @@ function updatePreview() {
   rows += `<div class="row row--tot"><span>Totale</span><b>${eur(f.total)}</b></div>`;
   $('p-rows').innerHTML = rows;
   $('p-dep').textContent = eur(f.deposit);
-  const sede = form.mode === 'sede', sst = sedeSt();
-  $('f-dep-lbl').textContent = sede && sst !== 'da_pagare' ? 'Acconto pagato (€)' : 'Acconto (€)';
-  document.querySelector('.preview__dep > span').textContent = !sede ? 'Per confermare versa l\'acconto' : sst === 'da_pagare' ? 'Acconto da pagare in masseria' : 'Acconto già pagato in sede';
+  $('f-dep-lbl').textContent = sede ? 'Quanto ha anticipato (€)' : 'Acconto (€)';
+  $('f-dep').placeholder = sede ? '0' : '';
+  document.querySelector('.preview__dep > span').textContent = !sede ? 'Per confermare versa l\'acconto' : f.deposit ? 'Anticipo pagato in sede' : 'Nessun anticipo: paga in masseria';
   $('p-rest').textContent = `Il resto (${eur(Math.max(0, f.total - f.deposit))}) in masseria`;
 
   // capienza
@@ -257,11 +256,11 @@ async function submitForm(e) {
     updatedAt: new Date().toISOString(),
   };
   if (sede) {
-    const st = sedeSt(), prev = bookings.find(b => b.id === editingId) || {};
+    const prev = bookings.find(b => b.id === editingId) || {};
+    const st = prev.status === 'saldato' ? 'saldato' : f.deposit > 0 ? 'pagato' : 'da_pagare';
     Object.assign(data, { metodo: 'sede', status: st, paidOnline: false,
       paidAt: st === 'da_pagare' ? '' : (prev.paidAt || data.updatedAt),
-      paidAmount: st === 'da_pagare' ? 0 : f.deposit });
-    if (st === 'saldato' && !prev.saldatoAt) data.saldatoAt = data.updatedAt;
+      paidAmount: f.deposit });
   }
   const btn = $('create-btn'); btn.disabled = true; const txt = btn.textContent; btn.innerHTML = '<span class="spinner"></span> Salvo…';
   try {
@@ -308,8 +307,8 @@ function startEdit(b) {
   $('create-btn').textContent = 'Salva modifiche';
   $('edit-cancel').classList.remove('hidden');
   if (isSede(b)) {
-    const r = document.querySelector(`input[name="sede-st"][value="${STATUS[b.status] && b.status !== 'annullato' ? b.status : 'pagato'}"]`); if (r) r.checked = true;
-    $('form-sub').textContent = 'Prenotazione pagata in sede: puoi cambiare dati e stato del pagamento.';
+    depTouched = true; $('f-dep').value = Number(b.paidAmount || b.deposit) ? fromCents(b.paidAmount || b.deposit) : '';
+    $('form-sub').textContent = 'Prenotazione in sede: puoi cambiare i dati e quanto ha anticipato.';
   }
   $('paymode').classList.add('locked');
   renderEvPick(); setMode(isSede(b) ? 'sede' : 'link');
@@ -391,8 +390,9 @@ function renderList() {
     const sede = isSede(b);
     const more = [];
     if (st === 'da_pagare' || (sede && st !== 'annullato')) more.push(['edit', 'Modifica']);
-    if (st === 'da_pagare') more.push(['paid', sede ? 'Segna acconto pagato' : 'Segna acconto pagato (es. bonifico)']);
-    if (st === 'pagato') more.push(['saldato', 'Segna saldato'], ['unpaid', 'Riporta "in attesa di pagamento"']);
+    if (st === 'da_pagare' && !sede) more.push(['paid', 'Segna acconto pagato (es. bonifico)']);
+    if (st === 'pagato') more.push(['saldato', 'Segna saldato']);
+    if (st === 'pagato' && !sede) more.push(['unpaid', 'Riporta "in attesa di pagamento"']);
     if (st === 'saldato') more.push(['paid', 'Riporta "acconto pagato"']);
     if (st !== 'annullato') more.push(['cancel', 'Annulla prenotazione']);
     if (st === 'annullato') more.push(['restore', 'Riattiva'], ['delete', 'Elimina definitivamente']);
@@ -411,7 +411,7 @@ function renderList() {
         <span class="badge badge--${st}">${sede && st === 'da_pagare' ? 'Da pagare in sede' : STATUS[st]}${paid}</span>${sede && st !== 'da_pagare' ? '<span class="badge badge--sede">In sede</span>' : ''}
       </div>
       <div class="bk__acts">
-        ${st === 'da_pagare' && sede ? `<button class="ibtn ibtn--ok" data-act="paid">Acconto pagato</button>` : ''}
+        ${st === 'da_pagare' && sede ? `<button class="ibtn ibtn--ok" data-act="edit">Segna anticipo</button>` : ''}
         ${st === 'da_pagare' && !sede ? `<button class="ibtn" data-act="copy">Copia link</button><a class="ibtn ibtn--wa" href="${esc(waLink(b))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         ${st === 'pagato' ? `<button class="ibtn ibtn--ok" data-act="saldato">€ Saldato</button>` : ''}
         ${st === 'annullato' ? `<button class="ibtn ibtn--del" data-act="delete">Elimina</button>` : ''}
